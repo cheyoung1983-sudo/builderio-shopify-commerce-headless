@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createHash, timingSafeEqual } from 'node:crypto'
+import { shouldGateShopRoute } from './lib/maintenance-gate'
 
 /**
  * Network-boundary guard for internal pages (Next.js 16 `proxy` convention,
@@ -123,8 +124,23 @@ function adminGuard(request: NextRequest): NextResponse {
   return response
 }
 
+/**
+ * Maintenance gate for shop browsing, cart and checkout (see lib/maintenance-gate.js).
+ * Rewrites to `/`, which already serves the maintenance page with 503 +
+ * Retry-After + no-store while maintenance is on, so the page and signal are
+ * exactly the homepage's. Policies, contact, support, mail-in info, admin,
+ * auth, health and /api/webhooks/* are not in the matcher and never reach this.
+ */
+function maintenanceGate(request: NextRequest): NextResponse {
+  return NextResponse.rewrite(new URL('/', request.url))
+}
+
 export function proxy(request: NextRequest) {
   const pathname = normalizePath(request.nextUrl.pathname)
+
+  if (shouldGateShopRoute(pathname)) {
+    return maintenanceGate(request)
+  }
 
   if (matchesPrefix(pathname, ADMIN_PREFIXES)) {
     return adminGuard(request)
@@ -178,5 +194,26 @@ export const config = {
     '/api/tts/:path*',
     '/api/speech-to-text/:path*',
     '/api/elevenlabs/:path*',
+    // Maintenance gate (shop, cart, checkout); no-op when MAINTENANCE_MODE=false.
+    // Must stay literal (Next parses `matcher` statically); a test keeps it in
+    // sync with SHOP_ROUTE_PREFIXES in lib/maintenance-gate.js.
+    '/products',
+    '/products/:path*',
+    '/product',
+    '/product/:path*',
+    '/collection',
+    '/collection/:path*',
+    '/collections',
+    '/collections/:path*',
+    '/cart',
+    '/cart/:path*',
+    '/checkout',
+    '/checkout/:path*',
+    '/checkouts',
+    '/checkouts/:path*',
+    '/search',
+    '/search/:path*',
+    '/wishlist',
+    '/wishlist/:path*',
   ],
 }

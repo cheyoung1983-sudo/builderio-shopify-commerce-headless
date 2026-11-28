@@ -10,6 +10,7 @@ import {
   removeStorefrontCartLines,
 } from '../../../../services/shopify'
 import { startLoading, stopLoading } from '../../../progress'
+import { isShopPaused } from '../../../maintenance-client'
 
 export interface CommerceProviderProps extends ShopifyBuy.Config {
   children: React.ReactNode
@@ -89,6 +90,8 @@ export function CommerceProvider({
     // Modern Storefront API Cart Bridge
     const modernCheckout = {
       create: async (input?: any) => {
+        // Maintenance mode: no Storefront carts.
+        if (isShopPaused()) return null
         const lines = (input?.lineItems || []).map((li: any) => ({
           merchandiseId: li.variantId,
           quantity: li.quantity || 1,
@@ -108,6 +111,7 @@ export function CommerceProvider({
         return null
       },
       addLineItems: async (cartId: string, items: any[]) => {
+        if (isShopPaused()) return cart
         const lines = items.map((li: any) => ({
           merchandiseId: String(li.variantId),
           quantity: li.quantity || 1,

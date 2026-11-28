@@ -23,6 +23,7 @@ import {
 } from '../services/shopify'
 import { useToast } from './ToastContext'
 import { reconcileCart, remoteLinesFromCart } from '../lib/cart-reconcile'
+import { isShopPaused, SHOP_PAUSED_MESSAGE, SHOP_PAUSED_TITLE } from '../lib/maintenance-client'
 
 // ---------------------------------------------------------------------------
 // Types & Interfaces
@@ -263,6 +264,8 @@ export const CartProvider: React.FC<CartProviderProps> = ({
    * Resolves with the checkoutUrl from the newest Shopify cart response.
    */
   const enqueueReconcile = useCallback((): Promise<string | null> => {
+    // Maintenance mode: never create or change a Shopify cart.
+    if (isShopPaused()) return Promise.resolve(null)
     const run = syncQueueRef.current.then(async () => {
       setIsSyncing(true)
       try {
@@ -538,6 +541,16 @@ export const CartProvider: React.FC<CartProviderProps> = ({
    */
   const addItem = useCallback(
     async (input: AddToCartInput) => {
+      // Maintenance mode: online ordering is paused. No local item, no Storefront cart.
+      if (isShopPaused()) {
+        triggerNotification({
+          type: 'error',
+          title: SHOP_PAUSED_TITLE,
+          message: SHOP_PAUSED_MESSAGE,
+        })
+        return
+      }
+
       setIsLoading(true)
       setError(null)
 
@@ -883,6 +896,14 @@ export const CartProvider: React.FC<CartProviderProps> = ({
    */
   const proceedToCheckout = useCallback(async () => {
     if (typeof window === 'undefined') return
+    if (isShopPaused()) {
+      triggerNotification({
+        type: 'error',
+        title: SHOP_PAUSED_TITLE,
+        message: SHOP_PAUSED_MESSAGE,
+      })
+      return
+    }
     if (itemsRef.current.length === 0) return
     const url = await enqueueReconcile()
     if (url) {
@@ -904,7 +925,8 @@ export const CartProvider: React.FC<CartProviderProps> = ({
       subtotal,
       currencyCode,
       subtotalFormatted,
-      checkoutUrl,
+      // Never expose a (possibly stale, persisted) checkout URL while shop is paused.
+      checkoutUrl: isShopPaused() ? null : checkoutUrl,
       cartId,
       isOpen,
       isLoading,
