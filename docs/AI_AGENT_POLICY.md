@@ -280,8 +280,12 @@ WGP integration, per Ryan's decision on Nov 26, 2026.
 
 `lib/maintenance.js` treats the site as in maintenance unless the Vercel
 environment variable `MAINTENANCE_MODE` is the string `false`. Unset means
-maintenance stays on. Only `/` returns the 503 maintenance page; other
-routes are unchanged.
+maintenance stays on. `/` returns the 503 maintenance page, and so do the
+shop, cart and checkout routes (`/products`, `/product/*`, `/collection*`,
+`/cart`, `/checkout*`, `/search`, `/wishlist`), which `proxy.ts` rewrites to
+it using the same signal (`lib/maintenance-gate.js`). Cart-creating API
+actions return 503 too. Policies, contact, support, mail-in info, account,
+admin and webhook routes stay reachable.
 
 Do not set `MAINTENANCE_MODE` to `false`, do not change that behavior, and
 do not redeploy production for the purpose of exiting maintenance, until
