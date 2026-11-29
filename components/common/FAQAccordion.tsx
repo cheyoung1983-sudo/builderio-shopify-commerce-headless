@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react'
 import { BUSINESS_INFO } from '@lib/business-info'
+import { isOnSiteServiceOffered } from '@lib/launch-schedule'
 
 export interface FAQItem {
   id: string
@@ -22,6 +23,8 @@ export interface FAQItem {
   question: string
   answer: string
   highlights?: string[]
+  /** 'onsite' items show only on/after Feb 1, 2027; 'prelaunch' only before. */
+  availability?: 'always' | 'onsite' | 'prelaunch'
 }
 
 const FAQ_DATA: FAQItem[] = [
@@ -56,11 +59,26 @@ const FAQ_DATA: FAQItem[] = [
     category: 'warranties',
     categoryLabel: 'Repair Warranties',
     question: 'What is the process if I need to make a warranty claim?',
+    availability: 'onsite',
     answer:
       'Making a warranty claim is fast and frictionless. Contact us via phone, text, or our website with your name or original invoice number. Our technician will verify the issue in person or via mobile dispatch in Spokane. Once verified as a manufacturer or component defect, we replace the defective part on-site or in-shop with priority scheduling, requiring no extra labor fees.',
     highlights: [
       'No complicated paperwork or return shipping hassles',
       'Priority on-site dispatch across Spokane & surrounding areas',
+      '100% parts and labor included',
+    ],
+  },
+  {
+    id: 'warranty-claim-process-mail-in',
+    category: 'warranties',
+    categoryLabel: 'Repair Warranties',
+    question: 'What is the process if I need to make a warranty claim?',
+    availability: 'prelaunch',
+    answer:
+      'Making a warranty claim is straightforward. Contact us via phone, text, or our website with your name or original invoice number. Until February 1, 2027, warranty work is handled through our mail-in repair process. Once we verify a manufacturer or component defect, we replace the defective part with no extra labor fees.',
+    highlights: [
+      'No complicated paperwork',
+      'Handled through mail-in repair until February 1, 2027',
       '100% parts and labor included',
     ],
   },
@@ -82,12 +100,27 @@ const FAQ_DATA: FAQItem[] = [
     category: 'timelines',
     categoryLabel: 'Process Timelines',
     question: 'How long does an on-site screen replacement take in Spokane?',
+    availability: 'onsite',
     answer:
       'Most on-site smartphone screen replacements take between 25 and 45 minutes from technician arrival to final multi-touch testing. Our fully equipped mobile repair van brings precision tools, ESD-safe workstations, and calibrated test equipment directly to your driveway, workplace, or preferred meeting spot in Spokane, Liberty Lake, or Spokane Valley.',
     highlights: [
       'Typical repair window: 25 to 45 minutes on-site',
       'Zero downtime traveling or waiting in busy mall kiosks',
       'Complete pre- and post-repair functional checklist',
+    ],
+  },
+  {
+    id: 'timeline-mail-in',
+    category: 'timelines',
+    categoryLabel: 'Process Timelines',
+    question: 'How long does a mail-in repair take?',
+    availability: 'prelaunch',
+    answer:
+      'Until February 1, 2027, device repair is mail-in only. Once your device arrives, standard bench work such as screen or battery replacement is usually completed within 24 to 48 hours, then we ship it back to you. We will confirm timing with you before work begins.',
+    highlights: [
+      'Mail-in repair is the active service path until February 1, 2027',
+      'Typical bench turnaround: 24 to 48 hours after we receive your device',
+      'We confirm the diagnosis and timing before we repair it',
     ],
   },
   {
@@ -100,7 +133,7 @@ const FAQ_DATA: FAQItem[] = [
     highlights: [
       'Thermal maintenance & cleaning: 24–48 hours',
       'HDMI port replacements & micro-soldering: 2–4 business days',
-      'Extensive thermal burn-in testing before pickup',
+      'Extensive thermal burn-in testing before we ship it back',
     ],
   },
   {
@@ -108,12 +141,27 @@ const FAQ_DATA: FAQItem[] = [
     category: 'timelines',
     categoryLabel: 'Process Timelines',
     question: 'Do I need an appointment, and are same-day slots available?',
+    availability: 'onsite',
     answer:
       'Appointments are strongly encouraged so we can verify exact model stock and schedule travel efficiently throughout the Spokane metro area. We reserve daily emergency slots for same-day mobile repairs. You can schedule online or call us directly in the morning for same-day on-site availability.',
     highlights: [
       'Same-day on-site appointments available for popular devices',
       'Exact part availability confirmed prior to departure',
       'Real-time technician arrival notifications',
+    ],
+  },
+  {
+    id: 'timeline-appointments-mail-in',
+    category: 'timelines',
+    categoryLabel: 'Process Timelines',
+    question: 'Do I need an appointment, and are same-day slots available?',
+    availability: 'prelaunch',
+    answer:
+      'Until February 1, 2027, device repair is mail-in only, so there are no on-site or same-day mobile appointments. Request a mail-in kit online, or call or email us and we will walk you through the next step.',
+    highlights: [
+      'Mail-in repair is available now',
+      'No on-site or same-day mobile appointments until February 1, 2027',
+      'Request a kit online, or call or email support',
     ],
   },
   {
@@ -148,7 +196,9 @@ export const FAQAccordion: React.FC<FAQAccordionProps> = ({
   className = '',
   defaultOpenId = 'warranty-coverage',
   title = 'Frequently Asked Questions',
-  subtitle = 'Everything you need to know about our repair warranties, Spokane on-site service timelines, and quality guarantees.',
+  subtitle = isOnSiteServiceOffered()
+    ? 'Everything you need to know about our repair warranties, Spokane on-site service timelines, and quality guarantees.'
+    : 'Everything you need to know about our repair warranties, mail-in service timelines, and quality guarantees.',
   items = FAQ_DATA,
   includeJsonLd = true,
 }) => {
@@ -178,8 +228,16 @@ export const FAQAccordion: React.FC<FAQAccordionProps> = ({
     setOpenItemIds(new Set())
   }
 
+  const onSiteOffered = isOnSiteServiceOffered()
+  const visibleItems = items.filter((item) => {
+    const availability = item.availability ?? 'always'
+    if (availability === 'onsite') return onSiteOffered
+    if (availability === 'prelaunch') return !onSiteOffered
+    return true
+  })
+
   const query = searchQuery.trim().toLowerCase()
-  const filteredItems = items.filter((item) => {
+  const filteredItems = visibleItems.filter((item) => {
     const matchesCategory =
       activeCategory === 'all' || item.category === activeCategory
     if (!query) return matchesCategory
@@ -196,7 +254,7 @@ export const FAQAccordion: React.FC<FAQAccordionProps> = ({
   const faqJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: items.map((item) => ({
+    mainEntity: visibleItems.map((item) => ({
       '@type': 'Question',
       name: item.question,
       acceptedAnswer: {
@@ -268,8 +326,12 @@ export const FAQAccordion: React.FC<FAQAccordionProps> = ({
               <Clock className="h-6 w-6" aria-hidden="true" />
             </div>
             <div>
-              <p className="text-sm font-semibold text-neutral-900">25–45 Min Repairs</p>
-              <p className="text-xs text-neutral-500">On-site mobile service in Spokane</p>
+              <p className="text-sm font-semibold text-neutral-900">
+                {onSiteOffered ? '25–45 Min Repairs' : 'Mail-In Repair'}
+              </p>
+              <p className="text-xs text-neutral-500">
+                {onSiteOffered ? 'On-site mobile service in Spokane' : '24–48 hour bench turnaround'}
+              </p>
             </div>
           </div>
 
@@ -311,7 +373,7 @@ export const FAQAccordion: React.FC<FAQAccordionProps> = ({
                   : 'bg-white text-neutral-600 hover:bg-neutral-100 border border-neutral-200'
               }`}
             >
-              All Topics ({FAQ_DATA.length})
+              All Topics ({visibleItems.length})
             </button>
             <button
               id="faq-filter-btn-warranties"
@@ -382,7 +444,7 @@ export const FAQAccordion: React.FC<FAQAccordionProps> = ({
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search questions (e.g., warranty length, Spokane on-site, gaming consoles, data safety)..."
+            placeholder={onSiteOffered ? "Search questions (e.g., warranty length, Spokane on-site, gaming consoles, data safety)..." : "Search questions (e.g., warranty length, mail-in repair, gaming consoles, data safety)..."}
             className="w-full rounded-xl border border-neutral-200 bg-white py-2.5 pl-10 pr-10 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
           />
           {searchQuery && (
@@ -531,8 +593,9 @@ export const FAQAccordion: React.FC<FAQAccordionProps> = ({
                 Speak directly with a certified technician in Spokane
               </h3>
               <p className="text-sm text-neutral-600 max-w-xl">
-                Whether you need a quick quote on an iPad screen, HDMI port micro-soldering, or want
-                to confirm on-site arrival timing in your neighborhood, we are ready to assist.
+                {onSiteOffered
+                  ? 'Whether you need a quick quote on an iPad screen, HDMI port micro-soldering, or want to confirm on-site arrival timing in your neighborhood, we are ready to assist.'
+                  : 'Whether you need a quick quote on an iPad screen, HDMI port micro-soldering, or help starting a mail-in repair, we are ready to assist.'}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3">

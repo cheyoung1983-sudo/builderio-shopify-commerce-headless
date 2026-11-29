@@ -38,6 +38,7 @@ import { SocialShareButtons } from './SocialShareButtons'
 import { ProductImageZoom } from './ProductImageZoom'
 import { Breadcrumbs } from '../common/Breadcrumbs'
 import { PRODUCT_IMAGE_BLUR_DATA_URL, RESPONSIVE_IMAGE_SIZES } from '../../lib/image'
+import { isOnSiteServiceOffered } from '../../lib/launch-schedule'
 import { sanitizeRichText } from '../../lib/sanitize-html'
 import {
   isMailInDiagnosticKit,
@@ -594,10 +595,10 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({
               <div className="flex flex-col items-center gap-1">
                 <Wrench className="w-5 h-5 text-amber-600" />
                 <span className="text-[11px] font-semibold text-neutral-800">
-                  {isMailInKit ? 'We Pay Return Shipping' : 'Labor Included'}
+                  {isMailInKit || !isOnSiteServiceOffered() ? 'We Pay Return Shipping' : 'Labor Included'}
                 </span>
                 <span className="text-[10px] text-neutral-500">
-                  {isMailInKit ? '24–48h Bench Turnaround' : 'Pro Installation'}
+                  {isMailInKit || !isOnSiteServiceOffered() ? '24–48h Bench Turnaround' : 'Pro Installation'}
                 </span>
               </div>
             </div>
@@ -698,7 +699,7 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({
             <div className="flex items-center gap-2 text-xs text-neutral-600 bg-amber-50/70 border border-amber-200/60 p-2.5 rounded-lg mb-5">
               <Clock className="w-4 h-4 text-amber-600 flex-shrink-0" />
               <span>
-                {isMailInKit ? (
+                {isMailInKit || !isOnSiteServiceOffered() ? (
                   MAIL_IN_KIT_TURNAROUND_NOTICE
                 ) : (
                   <>

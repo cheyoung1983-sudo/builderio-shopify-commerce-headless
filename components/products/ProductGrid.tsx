@@ -34,6 +34,7 @@ import { ComparisonDock } from './ComparisonDock'
 import { ProductGridSkeleton } from './ProductGridSkeleton'
 import { ProductCard } from './ProductCard'
 import { RESPONSIVE_IMAGE_SIZES } from '../../lib/image'
+import { isOnSiteServiceOffered } from '../../lib/launch-schedule'
 import { ProductCardSkeleton } from './ProductCardSkeleton'
 import { SearchBar } from './SearchBar'
 import { ProductFilterSidebar, FilterState } from './ProductFilterSidebar'
@@ -693,7 +694,7 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
         <div>
           <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold uppercase tracking-wider mb-2 border border-emerald-200/60">
             <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-            <span>Spokane On-Site Services &amp; Parts</span>
+            <span>{isOnSiteServiceOffered() ? 'Spokane On-Site Services & Parts' : 'Mail-In Repair Services & Parts'}</span>
           </div>
           <h2
             id="storefront-products-title"

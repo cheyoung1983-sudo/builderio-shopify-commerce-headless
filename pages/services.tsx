@@ -120,7 +120,7 @@ export default function ServicesPage() {
 
         {/* Main Form Intake Section */}
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-10 space-y-12">
-          {/* How Your Repair Works (on-site + mail-in steps) */}
+          {/* How Your Repair Works (mail-in; on-site track resumes Feb 1, 2027) */}
           <HowYourRepairWorks />
 
           {/* Intake Form */}

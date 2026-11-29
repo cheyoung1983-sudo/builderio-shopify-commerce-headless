@@ -1,4 +1,5 @@
 import React, { useState, useCallback } from 'react'
+import { isOnSiteServiceOffered } from '@lib/launch-schedule'
 import Image from 'next/image'
 import { QRCodeSVG } from 'qrcode.react'
 import {
@@ -44,7 +45,7 @@ export const CheckoutHandoffCard: React.FC<CheckoutHandoffCardProps> = ({
   items,
   total,
   currency = 'USD',
-  serviceType = 'Spokane On-Site',
+  serviceType = isOnSiteServiceOffered() ? 'Spokane On-Site' : 'Mail-In Kit',
   deviceModel,
   repairIssue,
   tribalExemptionRequested,
@@ -199,7 +200,9 @@ export const CheckoutHandoffCard: React.FC<CheckoutHandoffCardProps> = ({
       <div className="border-t border-slate-800 pt-3 mb-4 flex items-baseline justify-between">
         <div>
           <span className="text-xs text-slate-400">Total Due at Checkout</span>
-          <p className="text-[10px] text-emerald-400/80">Includes parts & on-site labor</p>
+          <p className="text-[10px] text-emerald-400/80">
+            {isMailIn || !isOnSiteServiceOffered() ? 'Includes parts & mail-in repair' : 'Includes parts & on-site labor'}
+          </p>
         </div>
         <div className="text-right">
           <span className="text-lg font-bold text-white tabular-nums tracking-tight">

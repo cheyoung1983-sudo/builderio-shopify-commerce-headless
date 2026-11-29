@@ -1,8 +1,9 @@
 import React from 'react'
+import { isOnSiteServiceOffered } from '@lib/launch-schedule'
 
 /**
- * "How Your Repair Works": the customer-facing two-track infographic (on-site in the
- * Spokane area, and mail-in), built as real, accessible text instead of a flat image.
+ * "How Your Repair Works": the customer-facing repair infographic. Mail-in is always
+ * shown. The on-site / Spokane visit track is shown only on or after Feb 1, 2027.
  *
  * Copy rules (Ryan, Nov 15 2026):
  *  - The $40 mail-in charge is deliberately left unnamed ("diagnostic fee" vs
@@ -110,6 +111,8 @@ export interface HowYourRepairWorksProps {
 export function HowYourRepairWorks({ className = '', headingLevel = 'h2' }: HowYourRepairWorksProps) {
   const Heading = headingLevel
   const SubHeading = headingLevel === 'h2' ? 'h3' : 'h4'
+  const onSiteOffered = isOnSiteServiceOffered()
+  const tracks = onSiteOffered ? TRACKS : TRACKS.filter((track) => track.id === 'mail-in')
   return (
     <section
       id="how-your-repair-works"
@@ -123,8 +126,8 @@ export function HowYourRepairWorks({ className = '', headingLevel = 'h2' }: HowY
         <p className="mt-1 text-sm text-slate-200">Display &amp; Cell Pros &middot; Spokane, WA</p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 p-4 sm:p-6">
-        {TRACKS.map((track) => (
+      <div className={`grid grid-cols-1 gap-6 p-4 sm:p-6 ${onSiteOffered ? 'lg:grid-cols-2' : ''}`}>
+        {tracks.map((track) => (
           <div key={track.id} className="flex flex-col">
             <div className={`${track.accent.header} rounded-xl px-5 py-4 text-white flex items-center gap-3`}>
               <track.Icon className="w-7 h-7 shrink-0" />

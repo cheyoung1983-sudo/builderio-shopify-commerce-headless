@@ -6,6 +6,7 @@ import { UIContext } from '@components/common/context'
 import { CartContext } from '../../context/CartContext'
 
 import AudioWaveformVisualizer from './AudioWaveformVisualizer'
+import { isOnSiteServiceOffered } from '@lib/launch-schedule'
 
 // The real agent pulls in @elevenlabs/client + LiveKit (~180 KB gzipped).
 // It is only downloaded once the shopper shows intent (hover/focus/tap on the
@@ -64,7 +65,7 @@ function VoiceLauncherStub({
           <span className="text-xs font-bold tracking-tight text-white flex items-center gap-1.5">
             <span>Repair AI</span>
           </span>
-          <span className="text-[10px] text-white/80 font-medium hidden sm:inline">Spokane On-Site</span>
+          <span className="text-[10px] text-white/80 font-medium hidden sm:inline">{isOnSiteServiceOffered() ? 'Spokane On-Site' : 'Mail-In Repair'}</span>
         </div>
         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border shadow-xs bg-neutral-800 text-neutral-300 border-neutral-700/80" aria-live="polite">
           {badge}

@@ -5,6 +5,7 @@ import { Stethoscope, ListChecks, Gauge, AlertTriangle, Receipt, Phone, Mail, Ar
 import { Breadcrumbs } from '../components/common/Breadcrumbs'
 import { VoiceNarrator } from '../components/voice/VoiceNarrator'
 import { BUSINESS_INFO } from '../lib/business-info'
+import { isOnSiteServiceOffered } from '../lib/launch-schedule'
 
 const TRIAGE_URL = 'https://triage.displaycellpros.com'
 const PAGE_URL = `${BUSINESS_INFO.url}/diagnosis`
@@ -116,7 +117,9 @@ export default function DiagnosisPage() {
             </h2>
             <ul className="mt-3 list-disc pl-5 space-y-1.5 text-neutral-700">
               <li>Any price we give for a Tier 1 or Tier 2 repair is an estimate and does not include sales tax.</li>
-              <li>For mobile, on-site service, a $25 trip fee is added as a separate line.</li>
+              {isOnSiteServiceOffered() && (
+                <li>For mobile, on-site service, a $25 trip fee is added as a separate line.</li>
+              )}
             </ul>
             <p className="mt-4 flex gap-2 rounded-lg bg-amber-50 border border-amber-200 p-3 text-sm text-amber-900">
               <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
