@@ -14,6 +14,7 @@ import { NewsletterSubscription } from './NewsletterSubscription'
 import { LocalBusinessJsonLd } from './LocalBusinessJsonLd'
 import { openCookiePreferences } from '@lib/hooks/useAcceptCookies'
 import { BUSINESS_INFO } from '@lib/business-info'
+import { SUPPORT_HOURS, isTribalDiscountLinkVisible } from '@lib/launch-schedule'
 
 export interface FooterProps {
   className?: string
@@ -158,7 +159,7 @@ export const Footer: React.FC<FooterProps> = ({ className = '' }) => {
                 </a>
               </p>
               <p>Email: <span className="text-neutral-800 font-medium">support@displaycellpros.com</span></p>
-              <p>Hours: Mon – Fri, 8:00 AM – 6:00 PM PT</p>
+              <p>{SUPPORT_HOURS.footerLine}</p>
             </div>
           </div>
 
@@ -233,6 +234,7 @@ export const Footer: React.FC<FooterProps> = ({ className = '' }) => {
                   <span>Get a diagnosis</span>
                 </Link>
               </li>
+              {isTribalDiscountLinkVisible() && (
               <li>
                 <Link
                   href="/tribal-discount"
@@ -242,6 +244,7 @@ export const Footer: React.FC<FooterProps> = ({ className = '' }) => {
                   <span>20% Tribal Discount &amp; Tax</span>
                 </Link>
               </li>
+              )}
               <li>
                 <Link
                   href="/services-faq#tribal-overview"

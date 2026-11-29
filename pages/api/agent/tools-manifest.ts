@@ -5,6 +5,7 @@ import {
   isAllowedOrigin,
   DEFAULT_AGENT_CORS_OPTIONS,
 } from '@lib/api-security'
+import { isOnSiteServiceOffered } from '@lib/launch-schedule'
 
 export default function handler(req: NextApiRequest, res: NextApiResponse) {
   const corsOptions = DEFAULT_AGENT_CORS_OPTIONS
@@ -18,6 +19,7 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
     return res.status(403).json({ error: 'Origin not allowed' })
   }
 
+  const onSiteOffered = isOnSiteServiceOffered()
   const manifest = {
     service: 'Display & Cell Pros Shopify Headless Agent Middleware',
     version: '1.0.0',
@@ -64,8 +66,9 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
       },
       {
         name: 'create_repair_cart',
-        description:
-          'Programmatically build a Shopify Cart with on-site Spokane labor or mail-in kit specifications, customer contact information, device IMEI/serial, and optional tribal tax-exemption verification flag. Returns a hosted checkoutUrl.',
+        description: onSiteOffered
+          ? 'Programmatically build a Shopify Cart with on-site Spokane labor or mail-in kit specifications, customer contact information, device IMEI/serial, and optional tribal tax-exemption verification flag. Returns a hosted checkoutUrl.'
+          : 'Programmatically build a Shopify Cart for a mail-in repair kit, with customer contact information, device IMEI/serial, and optional tribal tax-exemption verification flag. On-site and walk-in options are unavailable until February 1, 2027. Returns a hosted checkoutUrl.',
         parameters: {
           type: 'object',
           properties: {
@@ -79,8 +82,12 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
             },
             serviceType: {
               type: 'string',
-              enum: ['Spokane On-Site', 'Mail-In Kit', 'Walk-In Diagnostic'],
-              description: 'Type of repair fulfillment requested',
+              enum: onSiteOffered
+                ? ['Spokane On-Site', 'Mail-In Kit', 'Walk-In Diagnostic']
+                : ['Mail-In Kit'],
+              description: onSiteOffered
+                ? 'Type of repair fulfillment requested'
+                : 'Type of repair fulfillment requested. Only Mail-In Kit is available until February 1, 2027.',
             },
             deviceModel: {
               type: 'string',

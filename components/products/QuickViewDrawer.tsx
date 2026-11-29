@@ -18,6 +18,7 @@ import {
   Sparkles,
   AlertCircle,
 } from 'lucide-react'
+import { isOnSiteServiceOffered } from '../../lib/launch-schedule'
 import { useQuickView } from '../../context/QuickViewContext'
 import { useCart } from '../../context/CartContext'
 import { useWishlist } from '../../context/WishlistContext'
@@ -412,10 +413,12 @@ const QuickViewContent: React.FC<QuickViewContentProps> = ({
               >
                 {activeProduct.title}
               </h2>
+              {isOnSiteServiceOffered() && (
               <div className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-800 bg-emerald-50 border border-emerald-200/80 px-2.5 py-1 rounded-lg">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
                 <span>Includes Professional On-Site Labor</span>
               </div>
+              )}
             </div>
 
             {/* Pricing Block */}

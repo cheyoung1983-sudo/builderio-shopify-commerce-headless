@@ -19,6 +19,7 @@ import { PRODUCT_IMAGE_BLUR_DATA_URL, RESPONSIVE_IMAGE_SIZES } from '../../lib/i
 import { useIntersectionObserver } from '../../lib/hooks/useIntersectionObserver'
 import { motion } from 'motion/react'
 import { formatMoney } from '@lib/format-money'
+import { isOnSiteServiceOffered } from '@lib/launch-schedule'
 
 export interface ProductCardProps {
   /** The Shopify product data node */
@@ -485,11 +486,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           </Link>
         </h3>
 
-        {/* On-Site Labor Guarantee Micro-Badge */}
+        {/* On-Site Labor Guarantee Micro-Badge (hidden until Feb 1, 2027) */}
+        {isOnSiteServiceOffered() && (
         <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-800 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-md w-fit mb-2">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
           <span>Includes On-Site Labor</span>
         </div>
+        )}
 
         {/* Short description excerpt if available */}
         {product.description && (

@@ -27,6 +27,7 @@ import {
 } from 'lucide-react'
 import { validateEmail } from '@lib/validate-email'
 import type { OrderTrackingData, TrackingMilestone } from '../../pages/api/orders/track'
+import { SUPPORT_HOURS } from '@lib/launch-schedule'
 
 export interface OrderTrackingProps {
   initialOrderId?: string
@@ -811,7 +812,7 @@ export const OrderTracking: React.FC<OrderTrackingProps> = ({
                         30-Day Hardware Replacement Guarantee
                       </h4>
                       <p className="text-xs text-neutral-600">
-                        Questions about installation or delivery? Our certified technicians are available Mon–Fri.
+                        Questions about installation or delivery? {SUPPORT_HOURS.availabilityLine}
                       </p>
                     </div>
                   </div>
@@ -882,7 +883,7 @@ export const OrderTracking: React.FC<OrderTrackingProps> = ({
               </div>
               <div className="p-3 rounded-lg bg-neutral-50 flex items-center justify-between">
                 <span>Support Hours:</span>
-                <span className="font-medium">Mon–Fri 8:00 AM – 6:00 PM PT</span>
+                <span className="font-medium">{SUPPORT_HOURS.compact}</span>
               </div>
             </div>
 
