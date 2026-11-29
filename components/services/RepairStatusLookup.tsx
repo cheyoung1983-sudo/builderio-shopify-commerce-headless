@@ -64,7 +64,7 @@ export const REPAIR_STAGES: RepairStageInfo[] = [
     stage: 5,
     key: 'outbound_delivery',
     label: 'Outbound Priority Return',
-    description: 'Device packaged with tamper seals and shipped via Priority Air return',
+    description: 'Device packaged with tamper seals and shipped via prepaid USPS Ground Advantage ($100 coverage)',
     icon: CheckCircle2,
   },
 ]
