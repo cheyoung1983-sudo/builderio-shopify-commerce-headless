@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createHash, timingSafeEqual } from 'node:crypto'
 import { shouldGateShopRoute } from './lib/maintenance-gate'
+import { ADMIN_ID_TOKEN_HEADER, looksLikeIdToken } from './lib/admin-id-token-header'
 
 /**
  * Network-boundary guard for internal pages (Next.js 16 `proxy` convention,
@@ -118,7 +119,20 @@ function adminGuard(request: NextRequest): NextResponse {
     })
   }
 
-  const response = NextResponse.next()
+  // Basic Auth passed. Admin pages send their Firebase ID token on a dedicated
+  // header so it doesn't replace the browser's cached Basic credentials (see
+  // lib/admin-id-token-header.ts). Hand it to the API route as
+  // `Authorization: Bearer <token>`, which is where lib/tribal/admin-auth.ts
+  // verifies it. This grants nothing by itself: the route still verifies the
+  // token signature and the owner allowlist, and Basic is always required first.
+  const forwarded = new Headers(request.headers)
+  const idToken = forwarded.get(ADMIN_ID_TOKEN_HEADER)?.trim()
+  forwarded.delete(ADMIN_ID_TOKEN_HEADER)
+  if (looksLikeIdToken(idToken)) {
+    forwarded.set('authorization', `Bearer ${idToken}`)
+  }
+
+  const response = NextResponse.next({ request: { headers: forwarded } })
   response.headers.set('Cache-Control', 'private, no-store')
   response.headers.set('X-Robots-Tag', NOINDEX)
   return response
