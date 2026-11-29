@@ -1109,11 +1109,20 @@ export const CART_FRAGMENT = /* GraphQL */ `
     totalQuantity
     createdAt
     updatedAt
+    note
+    attributes {
+      key
+      value
+    }
     lines(first: 100) {
       edges {
         node {
           id
           quantity
+          attributes {
+            key
+            value
+          }
           cost {
             totalAmount {
               amount
@@ -1218,6 +1227,22 @@ export const CART_LINES_UPDATE_MUTATION = /* GraphQL */ `
   ${CART_FRAGMENT}
   mutation cartLinesUpdate($cartId: ID!, $lines: [CartLineUpdateInput!]!) {
     cartLinesUpdate(cartId: $cartId, lines: $lines) {
+      cart {
+        ...CartFragment
+      }
+      userErrors {
+        code
+        field
+        message
+      }
+    }
+  }
+`
+
+export const CART_NOTE_UPDATE_MUTATION = /* GraphQL */ `
+  ${CART_FRAGMENT}
+  mutation cartNoteUpdate($cartId: ID!, $note: String!) {
+    cartNoteUpdate(cartId: $cartId, note: $note) {
       cart {
         ...CartFragment
       }
@@ -1658,9 +1683,19 @@ export async function fetchStorefrontCart(cartId: string) {
 /**
  * Creates a new cart with optional initial items and buyer identity
  */
+export type StorefrontCartAttribute = { key: string; value: string }
+
+export type StorefrontCartLineInput = {
+  merchandiseId: string
+  quantity: number
+  /** Line item properties; shown on the Shopify order line. */
+  attributes?: StorefrontCartAttribute[]
+}
+
 export async function createStorefrontCart(
-  lines?: Array<{ merchandiseId: string; quantity: number }>,
-  buyerIdentity?: Record<string, any>
+  lines?: StorefrontCartLineInput[],
+  buyerIdentity?: Record<string, any>,
+  extra?: { note?: string; attributes?: StorefrontCartAttribute[] }
 ) {
   return storefrontFetch<{ cartCreate: any }>({
     query: CART_CREATE_MUTATION,
@@ -1668,8 +1703,22 @@ export async function createStorefrontCart(
       input: {
         lines: lines || [],
         ...(buyerIdentity ? { buyerIdentity } : {}),
+        ...(typeof extra?.note === 'string' ? { note: extra.note } : {}),
+        ...(extra?.attributes && extra.attributes.length > 0
+          ? { attributes: extra.attributes }
+          : {}),
       },
     },
+  })
+}
+
+/**
+ * Sets the cart note (shown as the order note in Shopify).
+ */
+export async function updateStorefrontCartNote(cartId: string, note: string) {
+  return storefrontFetch<{ cartNoteUpdate: any }>({
+    query: CART_NOTE_UPDATE_MUTATION,
+    variables: { cartId, note },
   })
 }
 
@@ -1678,7 +1727,7 @@ export async function createStorefrontCart(
  */
 export async function addStorefrontCartLines(
   cartId: string,
-  lines: Array<{ merchandiseId: string; quantity: number }>
+  lines: StorefrontCartLineInput[]
 ) {
   return storefrontFetch<{ cartLinesAdd: any }>({
     query: CART_LINES_ADD_MUTATION,
@@ -1694,7 +1743,7 @@ export async function addStorefrontCartLines(
  */
 export async function updateStorefrontCartLines(
   cartId: string,
-  lines: Array<{ id: string; quantity: number }>
+  lines: Array<{ id: string; quantity: number; attributes?: StorefrontCartAttribute[] }>
 ) {
   return storefrontFetch<{ cartLinesUpdate: any }>({
     query: CART_LINES_UPDATE_MUTATION,
@@ -1743,6 +1792,7 @@ export const shopifyStorefront = {
   addCartLines: addStorefrontCartLines,
   updateCartLines: updateStorefrontCartLines,
   removeCartLines: removeStorefrontCartLines,
+  updateCartNote: updateStorefrontCartNote,
 }
 
 export default shopifyStorefront

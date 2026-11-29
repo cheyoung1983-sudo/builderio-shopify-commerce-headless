@@ -17,12 +17,13 @@ import {
   addStorefrontCartLines,
   updateStorefrontCartLines,
   removeStorefrontCartLines,
+  updateStorefrontCartNote,
   ShopifyProductNode,
   ShopifyVariantNode,
   ShopifyImageNode,
 } from '../services/shopify'
 import { useToast } from './ToastContext'
-import { reconcileCart, remoteLinesFromCart } from '../lib/cart-reconcile'
+import { reconcileCart, remoteLinesFromCart, sanitizeAttributes } from '../lib/cart-reconcile'
 import { isShopPaused, SHOP_PAUSED_MESSAGE, SHOP_PAUSED_TITLE } from '../lib/maintenance-client'
 
 // ---------------------------------------------------------------------------
@@ -150,6 +151,13 @@ export interface CartContextValue {
   isLoading: boolean
   /** Whether background synchronization with Shopify is in progress */
   isSyncing: boolean
+  /**
+   * False until the stored cart has been read on the client. While false,
+   * `items` is not yet known: render a loading state, never "bag is empty".
+   */
+  isHydrated: boolean
+  /** Cart note sent to Shopify as the order note (undefined = never set) */
+  note?: string
   /** Any error encountered during cart mutations */
   error: string | null
   /** Latest user feedback notification (e.g. "Added to shopping bag") */
@@ -176,6 +184,8 @@ export interface CartContextValue {
   toggleCart: () => void
   /** Dismisses the current floating notification */
   dismissNotification: () => void
+  /** Sets the cart note that Shopify shows as the order note */
+  setCartNote: (note: string) => Promise<void>
   /** Forces a refresh and reconciliation with Shopify Storefront API */
   refreshCart: () => Promise<void>
   /** Redirects the browser to the live Shopify checkout */
@@ -193,8 +203,74 @@ export interface CartContextValue {
 import {
   CART_STORAGE_KEYS as STORAGE_KEYS,
   loadStoredCartItems,
+  loadStoredCartNote,
   persistAllCartData,
+  persistCartNote,
 } from '../lib/cart-storage'
+
+function toCartItem(item: StoredCartItem): CartItem {
+  return {
+    id: item.id ?? `temp-${Math.random().toString(36).slice(2, 9)}`,
+    lineId: item.lineId ?? undefined,
+    variantId: item.variantId ?? `temp-variant-${Math.random().toString(36).slice(2, 9)}`,
+    productId: item.productId ?? undefined,
+    title: item.title ?? 'Product',
+    handle: item.handle ?? undefined,
+    variantTitle: item.variantTitle ?? undefined,
+    quantity: item.quantity ?? 1,
+    price: {
+      amount: item.price?.amount ?? '0.00',
+      currencyCode: item.price?.currencyCode ?? 'USD',
+    },
+    compareAtPrice: item.compareAtPrice
+      ? {
+          amount: item.compareAtPrice.amount,
+          currencyCode: item.compareAtPrice.currencyCode,
+        }
+      : null,
+    image: item.image
+      ? {
+          url: item.image.url,
+          src: item.image.src ?? undefined,
+          altText: item.image.altText ?? undefined,
+          width: item.image.width ?? undefined,
+          height: item.image.height ?? undefined,
+        }
+      : null,
+    options: item.options ?? [],
+    vendor: item.vendor ?? undefined,
+    sku: item.sku ?? undefined,
+    customAttributes: item.customAttributes ?? [],
+  }
+}
+
+type StoredCartSnapshot = {
+  items: CartItem[]
+  cartId: string | null
+  checkoutUrl: string | null
+  note: string | undefined
+}
+
+function readStoredCart(): StoredCartSnapshot {
+  const { items, cartId, checkoutUrl } = loadStoredCartItems()
+  const loaded = Array.isArray(items) ? items.map(toCartItem) : []
+  return {
+    items: loaded,
+    // A cart id without items is stale: never reuse it.
+    cartId: loaded.length > 0 ? cartId || null : null,
+    checkoutUrl: loaded.length > 0 ? checkoutUrl || null : null,
+    note: loadStoredCartNote(),
+  }
+}
+
+/**
+ * Set once the stored cart has been read on this page load. Hydration must
+ * start from the server-rendered (empty) state, but any later mount of
+ * CartProvider in the same tab (for example when the Builder theme finishes
+ * loading and the layout re-keys) reads the last-known cart synchronously,
+ * so /cart never flashes "Your bag is empty" for a non-empty bag.
+ */
+let storedCartReadOnce = false
 
 export function formatCurrency(amount: number | string, currency = 'USD'): string {
   const numeric = typeof amount === 'string' ? parseFloat(amount) : amount
@@ -233,25 +309,34 @@ export const CartProvider: React.FC<CartProviderProps> = ({
   onOpen,
   onClose,
 }) => {
-  const [items, setItems] = useState<CartItem[]>([])
-  const [cartId, setCartId] = useState<string | null>(null)
-  const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null)
+  // On a remount after the first client read, start from the last-known
+  // stored cart instead of an empty one (see storedCartReadOnce).
+  const [initialSnapshot] = useState<StoredCartSnapshot | null>(() =>
+    typeof window !== 'undefined' && storedCartReadOnce ? readStoredCart() : null
+  )
+  const [items, setItems] = useState<CartItem[]>(() => initialSnapshot?.items ?? [])
+  const [cartId, setCartId] = useState<string | null>(() => initialSnapshot?.cartId ?? null)
+  const [checkoutUrl, setCheckoutUrl] = useState<string | null>(
+    () => initialSnapshot?.checkoutUrl ?? null
+  )
+  const [note, setNote] = useState<string | undefined>(() => initialSnapshot?.note)
   const [isOpen, setIsOpen] = useState<boolean>(false)
   const [isLoading, setIsLoading] = useState<boolean>(false)
   const [isSyncing, setIsSyncing] = useState<boolean>(false)
   const [error, setError] = useState<string | null>(null)
   const [notification, setNotification] = useState<CartNotification | null>(null)
-  const [isInitialized, setIsInitialized] = useState<boolean>(false)
+  const [isInitialized, setIsInitialized] = useState<boolean>(() => initialSnapshot !== null)
   const { showCartToast, showError } = useToast()
 
-  const isLoadedRef = useRef<boolean>(false)
+  const isLoadedRef = useRef<boolean>(initialSnapshot !== null)
   const notificationTimeoutRef = useRef<NodeJS.Timeout | null>(null)
   const syncQueueRef = useRef<Promise<string | null>>(Promise.resolve(null))
   // Authoritative, synchronously updated copies so queued Shopify syncs never
   // read a stale cart id or item list from a render closure.
-  const itemsRef = useRef<CartItem[]>([])
-  const cartIdRef = useRef<string | null>(null)
-  const checkoutUrlRef = useRef<string | null>(null)
+  const itemsRef = useRef<CartItem[]>(initialSnapshot?.items ?? [])
+  const cartIdRef = useRef<string | null>(initialSnapshot?.cartId ?? null)
+  const checkoutUrlRef = useRef<string | null>(initialSnapshot?.checkoutUrl ?? null)
+  const noteRef = useRef<string | undefined>(initialSnapshot?.note)
 
   const commitItems = useCallback((next: CartItem[]) => {
     itemsRef.current = next
@@ -272,18 +357,30 @@ export const CartProvider: React.FC<CartProviderProps> = ({
         const result = await reconcileCart(
           {
             fetchCart: fetchStorefrontCart,
-            createCart: (lines) => createStorefrontCart(lines),
+            createCart: (lines, extra) => createStorefrontCart(lines, undefined, extra),
             addLines: addStorefrontCartLines,
             updateLines: updateStorefrontCartLines,
             removeLines: removeStorefrontCartLines,
+            updateNote: updateStorefrontCartNote,
           },
           cartIdRef.current,
-          itemsRef.current.map((it) => ({ variantId: it.variantId, quantity: it.quantity }))
+          itemsRef.current.map((it) => ({
+            variantId: it.variantId,
+            quantity: it.quantity,
+            attributes: it.customAttributes,
+          })),
+          { note: noteRef.current }
         )
         cartIdRef.current = result.cartId
         checkoutUrlRef.current = result.checkoutUrl
         setCartId(result.cartId)
         setCheckoutUrl(result.checkoutUrl)
+        if (!result.cartId && itemsRef.current.length === 0 && noteRef.current !== undefined) {
+          // Emptied bag: the note belonged to that cart.
+          noteRef.current = undefined
+          setNote(undefined)
+          persistCartNote(undefined)
+        }
         if (result.cart) {
           const lines = remoteLinesFromCart(result.cart)
           const mapped = itemsRef.current.map((it) => {
@@ -354,61 +451,26 @@ export const CartProvider: React.FC<CartProviderProps> = ({
     setNotification(null)
   }, [])
 
-  // 1. Initial Load from LocalStorage on mount (runs on client only)
+  // 1. Initial Load from LocalStorage on mount (runs on client only).
+  // Skipped when this mount already started from the stored cart.
   useEffect(() => {
     if (typeof window === 'undefined') return
+    if (initialSnapshot !== null) return
 
     try {
-      const {
-        items: storedItems,
-        cartId: storedCartId,
-        checkoutUrl: storedCheckout,
-      } = loadStoredCartItems()
-
-  const toCartItem = (item: StoredCartItem) => ({
-    id: item.id ?? `temp-${Math.random().toString(36).slice(2, 9)}`,
-    lineId: item.lineId ?? undefined,
-    variantId: item.variantId ?? `temp-variant-${Math.random().toString(36).slice(2, 9)}`,
-    productId: item.productId ?? undefined,
-    title: item.title ?? 'Product',
-    handle: item.handle ?? undefined,
-    variantTitle: item.variantTitle ?? undefined,
-    quantity: item.quantity ?? 1,
-    price: {
-      amount: item.price?.amount ?? '0.00',
-      currencyCode: item.price?.currencyCode ?? 'USD',
-    },
-    compareAtPrice: item.compareAtPrice
-      ? {
-          amount: item.compareAtPrice.amount,
-          currencyCode: item.compareAtPrice.currencyCode,
-        }
-      : null,
-    image: item.image
-      ? {
-          url: item.image.url,
-          src: item.image.src ?? undefined,
-          altText: item.image.altText ?? undefined,
-          width: item.image.width ?? undefined,
-          height: item.image.height ?? undefined,
-        }
-      : null,
-    options: item.options ?? [],
-    vendor: item.vendor ?? undefined,
-    sku: item.sku ?? undefined,
-    customAttributes: item.customAttributes ?? [],
-  })
+      const snapshot = readStoredCart()
+      // Don't clobber anything added before this effect ran.
+      const loaded = itemsRef.current.length > 0 ? itemsRef.current : snapshot.items
 
       startTransition(() => {
-        const loaded =
-          storedItems && Array.isArray(storedItems) ? storedItems.map(toCartItem) : []
         itemsRef.current = loaded
         setItems(loaded)
-        // A cart id without items is stale: never reuse it.
-        cartIdRef.current = loaded.length > 0 ? storedCartId || null : null
-        checkoutUrlRef.current = loaded.length > 0 ? storedCheckout || null : null
+        cartIdRef.current = cartIdRef.current || snapshot.cartId
+        checkoutUrlRef.current = checkoutUrlRef.current || snapshot.checkoutUrl
+        noteRef.current = noteRef.current ?? snapshot.note
         setCartId(cartIdRef.current)
         setCheckoutUrl(checkoutUrlRef.current)
+        setNote(noteRef.current)
         setIsInitialized(true)
       })
     } catch (err) {
@@ -418,7 +480,9 @@ export const CartProvider: React.FC<CartProviderProps> = ({
       })
     } finally {
       isLoadedRef.current = true
+      storedCartReadOnce = true
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // 2. Persist cart items, cartId, and checkoutUrl to LocalStorage whenever state changes
@@ -439,39 +503,6 @@ export const CartProvider: React.FC<CartProviderProps> = ({
       ) {
         try {
           const { items: freshItems } = loadStoredCartItems()
-          const toCartItem = (item: StoredCartItem) => ({
-            id: item.id ?? `temp-${Math.random().toString(36).slice(2, 9)}`,
-            lineId: item.lineId ?? undefined,
-            variantId: item.variantId ?? `temp-variant-${Math.random().toString(36).slice(2, 9)}`,
-            productId: item.productId ?? undefined,
-            title: item.title ?? 'Product',
-            handle: item.handle ?? undefined,
-            variantTitle: item.variantTitle ?? undefined,
-            quantity: item.quantity ?? 1,
-            price: {
-              amount: item.price?.amount ?? '0.00',
-              currencyCode: item.price?.currencyCode ?? 'USD',
-            },
-            compareAtPrice: item.compareAtPrice
-              ? {
-                  amount: item.compareAtPrice.amount,
-                  currencyCode: item.compareAtPrice.currencyCode,
-                }
-              : null,
-            image: item.image
-              ? {
-                  url: item.image.url,
-                  src: item.image.src ?? undefined,
-                  altText: item.image.altText ?? undefined,
-                  width: item.image.width ?? undefined,
-                  height: item.image.height ?? undefined,
-                }
-              : null,
-            options: item.options ?? [],
-            vendor: item.vendor ?? undefined,
-            sku: item.sku ?? undefined,
-            customAttributes: item.customAttributes ?? [],
-          })
           const fresh = freshItems.map(toCartItem)
           itemsRef.current = fresh
           startTransition(() => {
@@ -606,6 +637,10 @@ export const CartProvider: React.FC<CartProviderProps> = ({
               quantity: existing.quantity + qtyToAdd,
               title: input.title || existing.title,
               image: itemImage || existing.image,
+              customAttributes:
+                input.customAttributes && input.customAttributes.length > 0
+                  ? sanitizeAttributes(input.customAttributes)
+                  : existing.customAttributes,
               price: {
                 amount: priceAmount !== '0.00' ? priceAmount : existing.price.amount,
                 currencyCode: priceCurrency || existing.price.currencyCode,
@@ -631,7 +666,7 @@ export const CartProvider: React.FC<CartProviderProps> = ({
               options: input.options || [],
               vendor: input.vendor || '',
               sku: input.sku || '',
-              customAttributes: input.customAttributes || [],
+              customAttributes: sanitizeAttributes(input.customAttributes),
             }
             addedItemReference = newItem
             commitItems([...prev, newItem])
@@ -798,6 +833,21 @@ export const CartProvider: React.FC<CartProviderProps> = ({
   }, [commitItems, enqueueReconcile, triggerNotification])
 
   /**
+   * Sets the cart note (Shopify order note). Synced on the next reconcile,
+   * or right away when the bag already has items.
+   */
+  const setCartNote = useCallback(
+    async (nextNote: string) => {
+      const value = typeof nextNote === 'string' ? nextNote.slice(0, 5000) : ''
+      noteRef.current = value
+      setNote(value)
+      persistCartNote(value)
+      if (itemsRef.current.length > 0) await enqueueReconcile()
+    },
+    [enqueueReconcile]
+  )
+
+  /**
    * Refreshes the cart from Shopify Storefront API
    */
   const refreshCart = useCallback(async () => {
@@ -844,6 +894,7 @@ export const CartProvider: React.FC<CartProviderProps> = ({
                 : null,
               vendor: merch.product?.vendor || '',
               sku: merch.sku || '',
+              customAttributes: sanitizeAttributes(node.attributes),
             }
           })
           itemsRef.current = freshItems
@@ -931,6 +982,8 @@ export const CartProvider: React.FC<CartProviderProps> = ({
       isOpen,
       isLoading,
       isSyncing,
+      isHydrated: isInitialized,
+      note,
       error,
       notification,
       addItem,
@@ -942,6 +995,7 @@ export const CartProvider: React.FC<CartProviderProps> = ({
       closeCart,
       toggleCart,
       dismissNotification,
+      setCartNote,
       refreshCart,
       proceedToCheckout,
       isItemInCart,
@@ -958,6 +1012,8 @@ export const CartProvider: React.FC<CartProviderProps> = ({
       isOpen,
       isLoading,
       isSyncing,
+      isInitialized,
+      note,
       error,
       notification,
       addItem,
@@ -969,6 +1025,7 @@ export const CartProvider: React.FC<CartProviderProps> = ({
       closeCart,
       toggleCart,
       dismissNotification,
+      setCartNote,
       refreshCart,
       proceedToCheckout,
       isItemInCart,

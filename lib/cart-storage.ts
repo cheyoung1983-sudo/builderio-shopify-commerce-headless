@@ -20,6 +20,8 @@ export const CART_STORAGE_KEYS = {
   CHECKOUT_URL: 'shopify_bag_checkout_url_v2',
   /** Legacy storefront-data-hooks cart object key */
   LEGACY_CART: 'shopify_local_store__cart',
+  /** Cart note (Shopify order note) set through CartContext.setCartNote */
+  NOTE: 'shopify_bag_note_v2',
 } as const
 
 export const LEGACY_CART_STORAGE_KEY = CART_STORAGE_KEYS.LEGACY_CART
@@ -174,6 +176,28 @@ export function clearLegacyCartStorage(): void {
   if (typeof window === 'undefined') return
   try {
     window.localStorage.removeItem(CART_STORAGE_KEYS.LEGACY_CART)
+  } catch {
+    // ignore
+  }
+}
+
+/** Reads the stored cart note, or `undefined` when none was ever set. */
+export function loadStoredCartNote(): string | undefined {
+  if (typeof window === 'undefined') return undefined
+  try {
+    const raw = window.localStorage.getItem(CART_STORAGE_KEYS.NOTE)
+    return raw === null ? undefined : raw
+  } catch {
+    return undefined
+  }
+}
+
+/** Persists (or clears, for `undefined`) the cart note. */
+export function persistCartNote(note: string | undefined): void {
+  if (typeof window === 'undefined') return
+  try {
+    if (note === undefined) window.localStorage.removeItem(CART_STORAGE_KEYS.NOTE)
+    else window.localStorage.setItem(CART_STORAGE_KEYS.NOTE, note)
   } catch {
     // ignore
   }
