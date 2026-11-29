@@ -20,6 +20,7 @@ import {
   Sparkles,
 } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
+import { ADMIN_ID_TOKEN_HEADER } from '../../lib/admin-id-token-header'
 
 export interface VerificationRequestItem {
   id: string
@@ -55,7 +56,7 @@ export const AdminAuditDashboard: React.FC<AdminAuditDashboardProps> = ({ adminE
     if (fbUser) {
       const idToken = await getIdToken()
       if (idToken) {
-        headers.Authorization = `Bearer ${idToken}`
+        headers[ADMIN_ID_TOKEN_HEADER] = idToken
       }
     }
     return headers

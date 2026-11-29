@@ -6,6 +6,7 @@ import { VerificationStatusBadge } from '../persona/VerificationStatusBadge'
 import { useAuth } from '../../hooks/useAuth'
 import { useUserRole } from '../../hooks/useUserRole'
 import { isAdminEmail } from '../../lib/tribal/owner-allowlist'
+import { ADMIN_ID_TOKEN_HEADER } from '../../lib/admin-id-token-header'
 
 export interface DigitalIdentityComplianceCenterProps {
   className?: string
@@ -32,7 +33,7 @@ export function DigitalIdentityComplianceCenter({ className = '' }: DigitalIdent
       const headers: Record<string, string> = {}
       if (fbUser) {
         const idToken = await getIdToken()
-        if (idToken) headers.Authorization = `Bearer ${idToken}`
+        if (idToken) headers[ADMIN_ID_TOKEN_HEADER] = idToken
       }
       const res = await fetch('/api/persona/audit-logs', {
         method: 'GET',

@@ -21,7 +21,9 @@ export interface UseUserRoleReturn {
 }
 
 export function useUserRole(): UseUserRoleReturn {
-  const { user: auth0User, error: auth0Error, isLoading: isAuth0Loading } = useUser()
+  // Auth0 routes are mounted under /api/auth (pages/api/auth/[...auth0]); the SDK
+  // default /auth/profile 404s on this site.
+  const { user: auth0User, error: auth0Error, isLoading: isAuth0Loading } = useUser({ route: '/api/auth/profile' })
   const [role, setRole] = useState<AppRole>(null)
   const [isRoleLoading, setIsRoleLoading] = useState<boolean>(true)
   const [error, setError] = useState<string | null>(null)

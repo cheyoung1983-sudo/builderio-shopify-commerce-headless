@@ -22,6 +22,7 @@ import {
 import { Breadcrumbs } from '../../components/common/Breadcrumbs'
 import AdminProtectedRoute from '../../components/AdminProtectedRoute'
 import { useAuth } from '../../hooks/useAuth'
+import { adminIdTokenHeaders } from '../../lib/admin-id-token-header'
 import { TransformedShopifyVariant } from '../../lib/wholesale/types'
 
 export default function WholesalePortalPage() {
@@ -50,7 +51,7 @@ export default function WholesalePortalPage() {
           credentials: 'same-origin',
           headers: {
             'Content-Type': 'application/json',
-            ...(idToken ? { Authorization: `Bearer ${idToken}` } : {}),
+            ...adminIdTokenHeaders(idToken),
           },
           body: JSON.stringify({ targetMargin: 0.4, shippingFee: 5.99, safetyBuffer: 5 }),
         })
