@@ -185,14 +185,45 @@ export function resetWgpEventMemoryStore(): void {
   memoryRecent.length = 0
 }
 
-function getRedis(env: Env = process.env): Redis | null {
-  const url = env.UPSTASH_REDIS_REST_URL || env.KV_REST_API_URL
-  const token = env.UPSTASH_REDIS_REST_TOKEN || env.KV_REST_API_TOKEN
-  if (!url || !token) {
+function envString(value: string | undefined): string {
+  if (!value || value === 'undefined') return ''
+  return value.trim()
+}
+
+/**
+ * Same-source Redis REST credentials: a complete Upstash pair, else a complete
+ * KV pair. Empty or whitespace-only values are unset. Never mixes one source's
+ * URL with the other source's token.
+ */
+export function resolveWgpRedisCredentials(env: Env = process.env): { url: string; token: string } | null {
+  const upstashUrl = envString(env.UPSTASH_REDIS_REST_URL)
+  const upstashToken = envString(env.UPSTASH_REDIS_REST_TOKEN)
+  if (upstashUrl && upstashToken) return { url: upstashUrl, token: upstashToken }
+
+  const kvUrl = envString(env.KV_REST_API_URL)
+  const kvToken = envString(env.KV_REST_API_TOKEN)
+  if (kvUrl && kvToken) return { url: kvUrl, token: kvToken }
+
+  return null
+}
+
+type WgpRedisClient = Pick<Redis, 'set' | 'lpush' | 'ltrim' | 'get'>
+let redisClientFactory: ((opts: { url: string; token: string }) => WgpRedisClient) | null = null
+
+/** Test helper: inject a Redis client factory. Pass null to restore. */
+export function setWgpRedisClientFactoryForTests(
+  factory: ((opts: { url: string; token: string }) => WgpRedisClient) | null
+): void {
+  redisClientFactory = factory
+}
+
+function getRedis(env: Env = process.env): WgpRedisClient | null {
+  const creds = resolveWgpRedisCredentials(env)
+  if (!creds) {
     if (env.NODE_ENV === 'production') throw new WgpEventStoreUnavailableError()
     return null
   }
-  return new Redis({ url, token })
+  return (redisClientFactory ?? ((opts) => new Redis(opts)))(creds)
 }
 
 /**
