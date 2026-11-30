@@ -13,6 +13,7 @@ import {
 import { checkRateLimit } from '../../../lib/tribal/ratelimit.ts'
 import { isMaintenanceMode } from '@lib/maintenance'
 import { isCartMutatingAgentAction } from '@lib/maintenance-gate'
+import { validateAgentServiceType } from '@lib/agent-service-type'
 
 export interface CartActionRequest {
   action: 'check_inventory' | 'get_pricing' | 'create_cart' | 'add_lines' | 'refresh_checkout'
@@ -304,7 +305,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           customerEmail,
           customerPhone,
           customerName,
-          serviceType = 'Spokane On-Site',
+          serviceType: rawServiceType,
           deviceModel,
           repairIssue,
           imeiSerial,
@@ -313,6 +314,18 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           taxExemptionId,
           notes,
         } = body
+
+        // No silent default: the caller must pass a service type the shop
+        // currently offers (mail-in only before the relaunch date).
+        const serviceTypeCheck = validateAgentServiceType(rawServiceType)
+        if (!serviceTypeCheck.ok) {
+          return res.status(400).json({
+            success: false,
+            error: serviceTypeCheck.error,
+            allowedServiceTypes: serviceTypeCheck.allowed,
+          })
+        }
+        const serviceType = serviceTypeCheck.serviceType
 
         // Prepare line items
         const rawLines = Array.isArray(lines) ? lines : []

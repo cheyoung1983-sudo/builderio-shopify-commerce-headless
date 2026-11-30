@@ -7,7 +7,7 @@ export function useAddItemsToCart() {
   const { client, cart, setCart } = useContext(Context)
 
   async function addItemsToCart(items: LineItemPatch[]) {
-    if (cart == null || client == null) {
+    if (client == null) {
       throw new Error('Called addItemsToCart too soon')
     }
 
@@ -37,12 +37,16 @@ export function useAddItemsToCart() {
       }
     })
 
-    const newCart = await client.checkout.addLineItems(
-      cart.id,
-      // @ts-ignore
-      items as ShopifyBuy.LineItem[]
-    )
-    setCart(newCart)
+    // No cart yet (none is created on page load): create it with these items.
+    const newCart =
+      cart == null
+        ? await client.checkout.create({ lineItems: items } as any)
+        : await client.checkout.addLineItems(
+            cart.id,
+            // @ts-ignore
+            items as ShopifyBuy.LineItem[]
+          )
+    if (newCart != null) setCart(newCart)
   }
 
   return addItemsToCart

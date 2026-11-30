@@ -45,7 +45,13 @@ const CartSidebarView: FC = () => {
   // /cart page and drawer always show identical items and quantities, and an
   // emptied cart shows as empty immediately.
   const items = modernLineItems
-  const isEmpty = items.length === 0
+  // Until the stored cart has been read on the client, the item list is
+  // unknown (server render / hydration). Show a neutral loading state rather
+  // than "Your bag is empty", which flashed on slower mobile hydration while
+  // the bag already held items.
+  const isHydrated = modernCart?.isHydrated !== false
+  const isPending = !isHydrated && items.length === 0
+  const isEmpty = isHydrated && items.length === 0
   const subTotal = modernCart?.subtotalFormatted || '$0.00'
   const total = subTotal
   const [cartUpsell, setCartUpsell] = useState()
@@ -91,10 +97,14 @@ const CartSidebarView: FC = () => {
         alignItems: 'center',
         px: [3, 4],
         color: 'background',
-        ...(isEmpty && { justifyContent: 'center' }),
+        ...((isEmpty || isPending) && { justifyContent: 'center' }),
       }}
     >
-      {isEmpty ? (
+      {isPending ? (
+        <Text role="status" aria-live="polite" sx={{ textAlign: 'center' }}>
+          Loading your bag…
+        </Text>
+      ) : isEmpty ? (
         <>
           <Bag />
           Your bag is empty

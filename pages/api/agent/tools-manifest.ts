@@ -126,7 +126,7 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
               description: 'Any special technician notes or gate code access instructions',
             },
           },
-          required: ['variantId'],
+          required: ['variantId', 'serviceType'],
         },
       },
       {

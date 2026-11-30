@@ -25,6 +25,7 @@ jest.mock('../lib/cart-reconcile', () => ({
     return { cartId: 'gid://shopify/Cart/1', checkoutUrl: 'https://checkout.example/c/1', cart: null }
   }),
   remoteLinesFromCart: jest.fn(() => []),
+  sanitizeAttributes: jest.requireActual('../lib/cart-reconcile').sanitizeAttributes,
 }))
 
 global.IS_REACT_ACT_ENVIRONMENT = true

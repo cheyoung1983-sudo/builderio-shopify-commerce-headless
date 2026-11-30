@@ -11,6 +11,18 @@ import {
 } from '../../../../services/shopify'
 import { startLoading, stopLoading } from '../../../progress'
 import { isShopPaused } from '../../../maintenance-client'
+import { sanitizeAttributes } from '../../../cart-reconcile'
+
+function toStorefrontLines(items: any[]) {
+  return (items || []).map((li: any) => {
+    const attributes = sanitizeAttributes(li.customAttributes)
+    return {
+      merchandiseId: String(li.variantId),
+      quantity: li.quantity || 1,
+      ...(attributes.length > 0 ? { attributes } : {}),
+    }
+  })
+}
 
 export interface CommerceProviderProps extends ShopifyBuy.Config {
   children: React.ReactNode
@@ -92,10 +104,10 @@ export function CommerceProvider({
       create: async (input?: any) => {
         // Maintenance mode: no Storefront carts.
         if (isShopPaused()) return null
-        const lines = (input?.lineItems || []).map((li: any) => ({
-          merchandiseId: li.variantId,
-          quantity: li.quantity || 1,
-        }))
+        const lines = toStorefrontLines(input?.lineItems || [])
+        // Never create an empty Shopify cart; a cart is created with the
+        // first added item.
+        if (lines.length === 0) return null
         const res = await createStorefrontCart(lines)
         if (res.ok && res.data?.cartCreate?.cart) {
           return formatStorefrontCartToBuyCart(res.data.cartCreate.cart)
@@ -112,12 +124,10 @@ export function CommerceProvider({
       },
       addLineItems: async (cartId: string, items: any[]) => {
         if (isShopPaused()) return cart
-        const lines = items.map((li: any) => ({
-          merchandiseId: String(li.variantId),
-          quantity: li.quantity || 1,
-        }))
-        const res = await addStorefrontCartLines(cartId, lines)
-        if (res.ok && res.data?.cartLinesAdd?.cart) {
+        const lines = toStorefrontLines(items)
+        if (lines.length === 0) return cart
+        const res = cartId ? await addStorefrontCartLines(cartId, lines) : null
+        if (res?.ok && res.data?.cartLinesAdd?.cart) {
           return formatStorefrontCartToBuyCart(res.data.cartLinesAdd.cart)
         }
         // If cart is stale or expired, create fresh cart
@@ -186,27 +196,18 @@ export function CommerceProvider({
     isInitializingRef.current = true
 
     queueMicrotask(async () => {
+      // Reuse an existing cart only. No empty cartCreate on page load: that
+      // left a ghost empty Shopify cart behind on every visit. A cart is
+      // created on the first add (see useAddItemsToCart / checkout.create).
       const storedCart = LocalStorage.getInitialCart()
-      if (storedCart != null) {
-        setCart(storedCart)
-        try {
-          const refreshedCart = await client.checkout.fetch(String(storedCart.id))
-          if (refreshedCart != null) {
-            setCart(refreshedCart)
-            return
-          }
-        } catch (error) {
-          console.warn('Failed to refresh shopify cart:', error)
-          return
-        }
-      }
+      if (storedCart == null) return
+      setCart(storedCart)
       try {
-        const newCart = await client.checkout.create()
-        if (newCart) {
-          setCart(newCart)
-        }
+        const refreshedCart = await client.checkout.fetch(String(storedCart.id))
+        // Expired or completed cart: forget it; the next add creates a new one.
+        setCart(refreshedCart != null ? refreshedCart : null)
       } catch (error) {
-        console.warn('Failed to create shopify cart:', error)
+        console.warn('Failed to refresh shopify cart:', error)
       }
     })
   }, [client])
