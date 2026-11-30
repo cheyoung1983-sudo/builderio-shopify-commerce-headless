@@ -44,7 +44,10 @@ describe('Mail-In Diagnostic Kit product page', () => {
     expect(content).toContain('MAIL_IN_KIT_TURNAROUND_NOTICE')
     expect(content).toContain('MAIL_IN_KIT_FALLBACK_IMAGE')
     expect(helper).toContain('MAIL_IN_DIAGNOSTIC_KIT_HANDLE')
-    // The on-site template remains for other products, gated behind !isMailInKit
-    expect(content).toMatch(/!isMailInKit[\s\S]*professional installation labor|isMailInKit \?[\s\S]*MAIL_IN_KIT_TURNAROUND_NOTICE/)
+    // The on-site labor template remains for other products after Feb 1, 2027,
+    // gated behind the mail-in kit check and isOnSiteServiceOffered().
+    expect(content).toContain('isOnSiteServiceOffered')
+    expect(content).toContain('MAIL_IN_KIT_TURNAROUND_NOTICE')
+    expect(content).toContain('professional installation labor')
   })
 })

@@ -29,6 +29,7 @@ import shopifyConfig from "../config/shopify";
 import { storefrontFetch } from "../services/shopify";
 import { createActivityKeeper, ELEVENLABS_ACTIVITY_EVENT } from "../lib/elevenlabs-activity";
 import { buildDynamicVariables, resolveDynamicVariables } from "../lib/elevenlabs-variables";
+import { isOnSiteServiceOffered } from "../lib/launch-schedule";
 import { debugLog } from "../lib/debug-log";
 
 const AGENT_ID = process.env.NEXT_PUBLIC_ELEVENLABS_AGENT_ID || "agent_6301kqxr35beedj8n91eq7gz73d7";
@@ -437,7 +438,7 @@ export default function ElevenLabsAgent({ initialOpen = false } = {}) {
         store_location: "Spokane, WA",
         store_phone: "(509) 255-3852",
         warranty_policy: "1-Year Comprehensive Warranty",
-        turnaround_time: "25 to 45 minutes on-site",
+        turnaround_time: isOnSiteServiceOffered() ? "25 to 45 minutes on-site" : "24 to 48 hours for mail-in bench work",
         ...(options.dynamicVariables || {}),
       });
 
@@ -741,7 +742,7 @@ export default function ElevenLabsAgent({ initialOpen = false } = {}) {
               {
                 id: `quote-${Date.now()}`,
                 sender: "system",
-                text: `Spokane Quote Generated: ${model} (${service}) — ${priceRange} (Includes 1-Year Warranty & On-Site Labor)`,
+                text: `Spokane Quote Generated: ${model} (${service}) — ${priceRange} (Includes 1-Year Warranty${isOnSiteServiceOffered() ? " & On-Site Labor" : " & Mail-In Repair"})`,
                 timestamp: new Date(),
               },
             ]);
@@ -752,12 +753,22 @@ export default function ElevenLabsAgent({ initialOpen = false } = {}) {
               service,
               estimatedPrice: priceRange,
               warranty: "1-Year Comprehensive Warranty",
-              turnaroundTime: "25–45 minutes on-site in Spokane, WA",
-              onSiteServiceIncluded: true,
+              turnaroundTime: isOnSiteServiceOffered()
+                ? "25–45 minutes on-site in Spokane, WA"
+                : "24–48 hours for mail-in bench work after we receive your device",
+              onSiteServiceIncluded: isOnSiteServiceOffered(),
             });
           },
 
           book_repair_service: async ({ customerName, phone, deviceModel, repairType, addressOrZip, preferredTime }) => {
+            if (!isOnSiteServiceOffered()) {
+              const message = "On-site appointments are unavailable until February 1, 2027. Device repair is mail-in only until then. I can help you start a mail-in repair, or you can call (509) 255-3852 or email support@displaycellpros.com.";
+              return JSON.stringify({
+                success: false,
+                status: "MAIL_IN_ONLY",
+                message,
+              });
+            }
             const bookingId = `BK-SPOKANE-${Date.now().toString(36).toUpperCase()}`;
             const name = String(customerName || "Valued Customer").trim();
             const contactPhone = String(phone || "Provided via Voice").trim();
@@ -826,7 +837,7 @@ export default function ElevenLabsAgent({ initialOpen = false } = {}) {
           create_repair_cart: async ({
             variantId,
             quantity = 1,
-            serviceType = "Spokane On-Site",
+            serviceType = isOnSiteServiceOffered() ? "Spokane On-Site" : "Mail-In Kit",
             deviceModel,
             repairIssue,
             customerName,
@@ -2047,7 +2058,7 @@ export default function ElevenLabsAgent({ initialOpen = false } = {}) {
             )}
           </span>
           <span className="text-[10px] text-white/80 font-medium hidden sm:inline">
-            Spokane On-Site
+            {isOnSiteServiceOffered() ? "Spokane On-Site" : "Mail-In Repair"}
           </span>
         </div>
 

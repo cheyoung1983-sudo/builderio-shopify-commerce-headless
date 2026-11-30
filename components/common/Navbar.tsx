@@ -10,6 +10,7 @@ import { Bag } from '@components/icons'
 import { Menu, X, Heart } from 'lucide-react'
 import { useWishlist } from '../../context'
 import { useIsMounted } from '@lib/hooks/useIsMounted'
+import { isTribalDiscountLinkVisible } from '@lib/launch-schedule'
 
 const Navbar: FC = () => {
   const [announcement, setAnnouncement] = useState<any>()
@@ -28,6 +29,7 @@ const Navbar: FC = () => {
   const cartCount = modernCart?.totalQuantity || 0
   const { totalItems: wishlistCount, isLoaded } = useWishlist()
   const displayCartCount = isMounted ? cartCount : 0
+  const showTribalDiscountLink = isTribalDiscountLinkVisible()
   const displayWishlistCount = isMounted && isLoaded ? wishlistCount : 0
 
   const itemHandles = (modernCart?.items || [])
@@ -98,12 +100,14 @@ const Navbar: FC = () => {
                       {link.title}
                     </Link>
                   ))}
+                  {showTribalDiscountLink && (
                   <Link
                     href="/tribal-discount"
                     className="ml-1 inline-flex items-center px-3 py-1 text-xs font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-colors whitespace-nowrap"
                   >
                     Tribal 20%
                   </Link>
+                  )}
                   <Link
                     href="/trends"
                     className="ml-1 inline-flex items-center px-3 py-1 text-xs font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-colors"
@@ -131,12 +135,14 @@ const Navbar: FC = () => {
                   >
                     Services &amp; FAQ
                   </Link>
+                  {showTribalDiscountLink && (
                   <Link
                     href="/tribal-discount"
                     className="ml-1 inline-flex items-center px-3 py-1 text-xs font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-colors whitespace-nowrap"
                   >
                     Tribal 20%
                   </Link>
+                  )}
                   <Link
                     href="/trends"
                     className="ml-1 inline-flex items-center px-3 py-1 text-xs font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-colors"
@@ -265,10 +271,11 @@ const Navbar: FC = () => {
                     onClick={() => setMobileMenuOpen(false)}
                     className="py-2.5 px-3 text-base font-semibold text-neutral-900 hover:bg-neutral-50 rounded-lg border-b border-neutral-100 transition-colors"
                   >
-                    Services, 20% Tribal &amp; FAQ
+                    {showTribalDiscountLink ? 'Services, 20% Tribal & FAQ' : 'Services & FAQ'}
                   </Link>
                 </>
               )}
+              {showTribalDiscountLink && (
               <Link
                 id="mobile-drawer-tribal-discount-link"
                 href="/tribal-discount"
@@ -277,6 +284,7 @@ const Navbar: FC = () => {
               >
                 Tribal Member Discount
               </Link>
+              )}
               <Link
                 id="mobile-drawer-diagnosis-link"
                 href="/diagnosis"

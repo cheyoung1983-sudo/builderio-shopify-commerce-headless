@@ -21,6 +21,7 @@ import {
 import type { NotificationJob, SlackQueueMetrics } from '../../lib/slack-notification-manager'
 import type { AdminNotificationSettings } from '../../lib/admin-notification-settings'
 import { useAuth } from '../../hooks/useAuth'
+import { ADMIN_ID_TOKEN_HEADER } from '../../lib/admin-id-token-header'
 
 export default function SlackNotificationDashboard() {
   const { user: fbUser, getIdToken } = useAuth()
@@ -44,7 +45,7 @@ export default function SlackNotificationDashboard() {
     if (fbUser) {
       const idToken = await getIdToken()
       if (idToken) {
-        headers.Authorization = `Bearer ${idToken}`
+        headers[ADMIN_ID_TOKEN_HEADER] = idToken
       }
     }
     return headers

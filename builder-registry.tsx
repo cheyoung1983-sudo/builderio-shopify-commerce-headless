@@ -266,7 +266,7 @@ Builder.registerComponent(LazyFAQAccordion, {
       name: 'subtitle',
       type: 'string',
       defaultValue:
-        'Everything you need to know about our repair warranties, Spokane on-site service timelines, and quality guarantees.',
+        'Everything you need to know about our repair warranties, mail-in service timelines, and quality guarantees.',
     },
     {
       name: 'includeJsonLd',

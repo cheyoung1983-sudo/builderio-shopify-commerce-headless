@@ -4,6 +4,7 @@ import React, { useState } from 'react'
 import { Play, AlertCircle, RefreshCw, Cpu } from 'lucide-react'
 import { VerificationStatusBadge, VerificationStatusType } from './VerificationStatusBadge'
 import { useAuth } from '../../hooks/useAuth'
+import { ADMIN_ID_TOKEN_HEADER } from '../../lib/admin-id-token-header'
 
 export interface PersonaSandboxTesterProps {
   inquiryId?: string
@@ -31,7 +32,7 @@ export function PersonaSandboxTester({
       const headers: Record<string, string> = { 'Content-Type': 'application/json' }
       if (fbUser) {
         const idToken = await getIdToken()
-        if (idToken) headers.Authorization = `Bearer ${idToken}`
+        if (idToken) headers[ADMIN_ID_TOKEN_HEADER] = idToken
       }
       const res = await fetch('/api/persona/simulate', {
         method: 'POST',

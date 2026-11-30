@@ -57,6 +57,9 @@ import { isAdminEmail } from '../lib/tribal/owner-allowlist';
 import { db } from '../lib/firebase';
 import { collection, query, onSnapshot, doc, updateDoc, deleteDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import SlackNotificationDashboard from './mcp/SlackNotificationDashboard';
+import { adminIdTokenHeaders } from '../lib/admin-id-token-header';
+
+const HEALTH_TIMEOUT_MS = 15000;
 
 interface UserProfile {
   uid: string;
@@ -77,29 +80,57 @@ export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState<'health' | 'cli' | 'ucp' | 'team' | 'slack-queue'>('health');
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
+  const [healthError, setHealthError] = useState<string | null>(null);
 
   useEffect(() => {
     let mounted = true;
+    // Safety net: never leave the dashboard spinning on a request that can't settle.
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), HEALTH_TIMEOUT_MS);
     async function loadHealth() {
       try {
         const idToken = fbUser ? await getIdToken() : null;
+        // The ID token goes on its own header, never on Authorization, so the
+        // browser keeps sending its cached /admin Basic Auth credentials.
         const res = await fetch('/api/health', {
           credentials: 'same-origin',
-          headers: idToken ? { Authorization: `Bearer ${idToken}` } : {},
+          headers: adminIdTokenHeaders(idToken),
+          signal: controller.signal,
         });
+        if (res.status === 401 || res.status === 403) {
+          if (mounted) {
+            setData(null);
+            setHealthError(
+              res.status === 401
+                ? 'Admin password check failed for the health check. Reload /admin and sign in again.'
+                : 'Health check needs a verified owner sign-in (Google or Auth0).'
+            );
+          }
+          return;
+        }
         const health = await res.json();
         if (mounted) {
           setData(health);
+          setHealthError(null);
         }
       } catch {
-        // Ignore transient health errors
+        if (mounted) {
+          setHealthError(
+            controller.signal.aborted
+              ? 'Health check timed out. Showing the dashboard without live status.'
+              : 'Health check failed. Showing the dashboard without live status.'
+          );
+        }
       } finally {
+        clearTimeout(timeout);
         if (mounted) setLoading(false);
       }
     }
     void loadHealth();
     return () => {
       mounted = false;
+      clearTimeout(timeout);
+      controller.abort();
     };
   }, [fbUser, getIdToken]);
 
@@ -229,6 +260,11 @@ export default function AdminDashboard() {
 
       {activeTab === 'health' && (
         <div className="space-y-6">
+          {healthError && (
+            <div role="status" className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs font-medium">
+              {healthError}
+            </div>
+          )}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <HealthCard title="Shopify Storefront API" status={data?.shopify?.status || data?.webhooks?.status || 'unknown'} />
             <HealthCard title="Firestore Security Store" status={data?.firestore?.status || data?.elevenLabs?.status || 'unknown'} />

@@ -11,6 +11,8 @@ import {
   DEFAULT_AGENT_CORS_OPTIONS,
 } from '@lib/api-security'
 import { checkRateLimit } from '../../../lib/tribal/ratelimit.ts'
+import { isMaintenanceMode } from '@lib/maintenance'
+import { isCartMutatingAgentAction } from '@lib/maintenance-gate'
 
 export interface CartActionRequest {
   action: 'check_inventory' | 'get_pricing' | 'create_cart' | 'add_lines' | 'refresh_checkout'
@@ -103,6 +105,16 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     if (!action) {
       return res.status(400).json({ success: false, error: 'Missing required "action" parameter' })
+    }
+
+    // Maintenance mode: no Storefront carts or checkout URLs (read-only actions stay available).
+    if (isMaintenanceMode() && isCartMutatingAgentAction(action)) {
+      res.setHeader('Retry-After', '3600')
+      res.setHeader('Cache-Control', 'no-store')
+      return res.status(503).json({
+        success: false,
+        error: 'Online ordering is temporarily paused for maintenance. Please call or text (509) 255-3852.',
+      })
     }
 
     switch (action) {

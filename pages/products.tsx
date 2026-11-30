@@ -138,7 +138,7 @@ export default function ProductsPage({
         <ProductGrid
           initialProducts={initialProducts}
           title="Catalog & Screen Replacements"
-          subtitle="Explore genuine OEM and premium device replacement screens, gaming repair parts, and on-site diagnostic services."
+          subtitle="Explore genuine OEM and premium device replacement screens, gaming repair parts, and mail-in diagnostic services."
           showControls={true}
           initialQuery={qParam}
           initialCategory={categoryParam}

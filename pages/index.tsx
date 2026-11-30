@@ -82,16 +82,16 @@ export default function Homepage({
   return (
     <>
       <DynamicSEO
-        title="Fast On-Site Screen & Device Repair in Spokane | DisplayCellPros"
-        description="Professional OEM & premium repairs for smartphones, gaming consoles, and computers—done on-site with expert support in Spokane."
+        title="Mail-In Screen & Device Repair in Spokane | DisplayCellPros"
+        description="Professional OEM & premium repairs for smartphones, gaming consoles, and computers. Mail-in repair is available now from Spokane, WA."
       />
       <main className="min-h-screen bg-neutral-50/50 py-10">
         <section className="w-full max-w-7xl mx-auto px-4 text-center sm:px-6 lg:px-8">
           <h1 className="text-4xl font-bold tracking-tight text-neutral-900 sm:text-5xl">
-            Fast On-Site Screen &amp; Device Repair in Spokane
+            Mail-In Screen &amp; Device Repair in Spokane
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-lg text-neutral-600">
-            Professional OEM &amp; premium repairs for smartphones, gaming consoles, and computers—done on-site with expert support.
+            Professional OEM &amp; premium repairs for smartphones, gaming consoles, and computers. Mail-in repair is available now.
           </p>
           <Link
             href="/products"
@@ -110,14 +110,14 @@ export default function Homepage({
           <ProductGrid
             initialProducts={fallbackProducts}
             title="Featured Repairs & Replacement Parts"
-            subtitle="Explore our top on-site repair services and replacement assemblies in Spokane."
+            subtitle="Explore our mail-in repair services and replacement assemblies."
             showControls
           />
         </section>
         <FAQAccordion
           id="homepage-faq"
           title="Repair Warranties & Timelines FAQ"
-          subtitle="Clear answers on our 1-year replacement warranty, same-day Spokane on-site dispatches, and turnaround times."
+          subtitle="Clear answers on our 1-year replacement warranty, mail-in repair, and turnaround times."
         />
       </main>
     </>

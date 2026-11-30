@@ -95,7 +95,16 @@ export default function ServicesPage() {
                 <li>We complete repairs, test, and ship it back via Priority Air.</li>
               </ol>
 
-              <div className="pt-2 border-t border-emerald-200/60 flex items-center justify-between text-xs">
+              <div className="pt-2 border-t border-emerald-200/60 flex flex-col gap-2 text-xs">
+                <Link
+                  href="/diagnosis"
+                  id="services-diagnosis-cta"
+                  className="text-emerald-800 font-semibold hover:underline inline-flex items-center gap-1"
+                >
+                  <FileText className="w-3.5 h-3.5" />
+                  <span>Get a diagnosis</span>
+                  <ArrowRight className="w-3 h-3" />
+                </Link>
                 <Link
                   href="/services-faq"
                   className="text-emerald-800 font-semibold hover:underline inline-flex items-center gap-1"
@@ -111,7 +120,7 @@ export default function ServicesPage() {
 
         {/* Main Form Intake Section */}
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-10 space-y-12">
-          {/* How Your Repair Works (on-site + mail-in steps) */}
+          {/* How Your Repair Works (mail-in; on-site track resumes Feb 1, 2027) */}
           <HowYourRepairWorks />
 
           {/* Intake Form */}

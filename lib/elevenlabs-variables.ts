@@ -1,3 +1,5 @@
+import { SUPPORT_HOURS, isOnSiteServiceOffered } from './launch-schedule'
+
 /**
  * ElevenLabs Dynamic Variables & Transcript Sanitization Utility
  *
@@ -24,18 +26,18 @@ export const DEFAULT_DYNAMIC_VARIABLES: Record<string, string> = {
   state: "WA",
   store_phone: "(509) 255-3852",
   phone: "(509) 255-3852",
-  store_hours: "Monday through Friday, 8:00 AM to 6:00 PM Pacific",
-  hours: "Mon-Fri 8am - 6pm PT",
+  store_hours: SUPPORT_HOURS.spoken,
+  hours: SUPPORT_HOURS.compactHyphen,
   repair_name: "Display & Touchscreen Assembly",
   repair_type: "Screen & Device Technical Repair",
   service_name: "DisplayCellPros Express Technical Repair",
-  service_type: "Spokane On-Site Repair & Mail-In Kit",
+  service_type: "Mail-In Repair",
   device_model: "Smartphone or Tablet",
   device_type: "Mobile Device",
   device_name: "Device",
   warranty_policy: "1-Year Comprehensive Warranty",
   warranty: "1-Year Comprehensive Warranty",
-  turnaround_time: "25 to 45 minutes on-site",
+  turnaround_time: "24 to 48 hours for mail-in bench work",
   eta: "25 to 45 minutes",
   pricing: "Upfront pricing; mail-in repairs have a $40 diagnostic fee, credited toward an approved repair",
 };
@@ -47,6 +49,10 @@ export function buildDynamicVariables(
   customVars?: Record<string, unknown>
 ): Record<string, string> {
   const merged: Record<string, string> = { ...DEFAULT_DYNAMIC_VARIABLES };
+  if (isOnSiteServiceOffered()) {
+    merged.service_type = "Spokane On-Site Repair & Mail-In Kit";
+    merged.turnaround_time = "25 to 45 minutes on-site";
+  }
 
   if (customVars && typeof customVars === "object") {
     for (const [rawKey, val] of Object.entries(customVars)) {

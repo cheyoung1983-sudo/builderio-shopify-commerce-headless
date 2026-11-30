@@ -1,10 +1,12 @@
+import { SUPPORT_HOURS } from './launch-schedule'
+
 /**
  * Verified public business details for Display & Cell Pros.
  *
  * Only add a field here once it has been confirmed. Every value below is
  * published as structured data (LocalBusiness JSON-LD) and shown to
  * customers, so a guessed phone number, address or set of hours is worse
- * than leaving it out.
+ * than leaving it out. Hours below are the verified support hours.
  *
  * Sources (checked Oct 2026):
  * - legalName / city / state: WA business license for "Display & Cell Pros
@@ -14,7 +16,9 @@
  * - Mobile, service-area business with no public storefront, so no street
  *   address is published.
  *
- * Not yet verified, so intentionally omitted: street address, opening hours.
+ * Opening hours confirmed Nov 2026 (valid at least until the Feb 1, 2027 relaunch):
+ * Wednesday–Saturday, 10:00 AM – 8:00 PM PT. Street address is still omitted
+ * (mobile / service-area business with no public storefront).
  */
 export const BUSINESS_INFO = {
   name: 'Display & Cell Pros',
@@ -55,5 +59,7 @@ export function buildLocalBusinessJsonLd() {
       '@type': 'City',
       name: BUSINESS_INFO.areaServed,
     },
+    openingHours: [...SUPPORT_HOURS.openingHours],
+    openingHoursSpecification: SUPPORT_HOURS.openingHoursSpecification,
   }
 }

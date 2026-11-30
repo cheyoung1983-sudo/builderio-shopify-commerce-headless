@@ -1,3 +1,5 @@
+const { isMaintenanceMode } = require('./lib/maintenance')
+
 const nextConfig = {
   // Next.js 16 uses Turbopack by default; only opt into webpack (via
   // @next/bundle-analyzer below) when explicitly analyzing the bundle.
@@ -155,6 +157,8 @@ const nextConfig = {
   },
   env: {
     // Only explicitly public values are exposed to browser bundles.
+    // Same on/off rule as the homepage (lib/maintenance.js); lets the client cart refuse to create carts / go to checkout while maintenance is on.
+    NEXT_PUBLIC_MAINTENANCE_MODE: isMaintenanceMode() ? 'true' : 'false',
     NEXT_PUBLIC_SHOPIFY_STOREFRONT_API_TOKEN: process.env.NEXT_PUBLIC_SHOPIFY_STOREFRONT_API_TOKEN,
     NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL || process.env.APP_URL || 'https://www.displaycellpros.com',
     NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN: process.env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN || process.env.SHOPIFY_STORE_DOMAIN,

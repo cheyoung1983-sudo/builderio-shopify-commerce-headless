@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { useAuth } from './useAuth'
+import { ADMIN_ID_TOKEN_HEADER } from '../lib/admin-id-token-header'
 
 export interface AuditLogItem {
   id: string
@@ -58,7 +59,7 @@ export function usePersonaAuditLogs(
         const headers: Record<string, string> = {}
         if (fbUser) {
           const idToken = await getIdToken()
-          if (idToken) headers.Authorization = `Bearer ${idToken}`
+          if (idToken) headers[ADMIN_ID_TOKEN_HEADER] = idToken
         }
 
         const res = await fetch(`/api/persona/audit-logs?${params.toString()}`, {

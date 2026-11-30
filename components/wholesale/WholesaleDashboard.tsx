@@ -17,12 +17,11 @@ import {
   DollarSign,
   Activity,
 } from 'lucide-react'
-import { useAuth0Token } from '../../hooks/useAuth0Token'
 import { useAuth } from '../../hooks/useAuth'
+import { ADMIN_ID_TOKEN_HEADER } from '../../lib/admin-id-token-header'
 import { TransformedShopifyVariant, PurchaseOrderRecord } from '../../lib/wholesale/types'
 
 export const WholesaleDashboard: React.FC = () => {
-  const { token } = useAuth0Token()
   const { user: fbUser, getIdToken } = useAuth()
   const [loading, setLoading] = useState(false)
   const [variants, setVariants] = useState<TransformedShopifyVariant[]>([])
@@ -42,15 +41,15 @@ export const WholesaleDashboard: React.FC = () => {
     if (fbUser) {
       const idToken = await getIdToken()
       if (idToken) {
-        headers.Authorization = `Bearer ${idToken}`
+        headers[ADMIN_ID_TOKEN_HEADER] = idToken
         return headers
       }
     }
-    if (token) {
-      headers.Authorization = `Bearer ${token}`
-    }
+    // Auth0 owners are authenticated by their signed session cookie. Never put a
+    // token on Authorization here: it would replace the browser's cached admin
+    // Basic Auth credentials and the proxy would answer 401.
     return headers
-  }, [fbUser, getIdToken, token])
+  }, [fbUser, getIdToken])
 
   const fetchCatalog = useCallback(async () => {
     setLoading(true)
