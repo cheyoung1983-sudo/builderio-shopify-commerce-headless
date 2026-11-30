@@ -235,15 +235,15 @@ export const Footer: React.FC<FooterProps> = ({ className = '' }) => {
                 </Link>
               </li>
               {isTribalDiscountLinkVisible() && (
-              <li>
-                <Link
-                  href="/tribal-discount"
-                  className="text-amber-800 hover:text-amber-950 transition-colors inline-flex items-center gap-1 font-medium"
-                >
-                  <ChevronRight className="w-3 h-3 text-amber-600" />
-                  <span>20% Tribal Discount &amp; Tax</span>
-                </Link>
-              </li>
+                <li>
+                  <Link
+                    href="/tribal-discount"
+                    className="text-amber-800 hover:text-amber-950 transition-colors inline-flex items-center gap-1 font-medium"
+                  >
+                    <ChevronRight className="w-3 h-3 text-amber-600" />
+                    <span>20% Tribal Discount &amp; Tax</span>
+                  </Link>
+                </li>
               )}
               <li>
                 <Link
