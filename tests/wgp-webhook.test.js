@@ -28,10 +28,11 @@ function run(body, env = {}) {
     const mod = await import(${JSON.stringify(url(ROUTE))})
     const lib = await import(${JSON.stringify(url(LIB))})
     const SECRET = ${JSON.stringify(SECRET)}
-    function mkReq({ method = 'POST', headers = {}, body } = {}) {
+    function mkReq({ method = 'POST', headers = {}, body, parsedBody } = {}) {
       const chunks = body === undefined ? [] : [Buffer.isBuffer(body) ? body : Buffer.from(body)]
       const r = Readable.from(chunks)
       r.method = method; r.url = '/api/webhooks/wgp'; r.headers = headers; r.query = {}
+      if (parsedBody !== undefined) r.body = parsedBody
       return r
     }
     function mkRes() {
@@ -241,6 +242,116 @@ describe('WGP webhook route: events, idempotency and privacy', () => {
   test('in production without Redis the event is not acknowledged (503) so WGP retries', () => {
     const r = run(`out(await deliver(${JSON.stringify(shipped)}))`, { NODE_ENV: 'production' })
     expect(r.status).toBe(503)
+  })
+
+  test('a parsed request body is refused with 500, not 401, because the raw bytes are gone', () => {
+    const r = run(`
+      const ev = ${JSON.stringify(shipped)}
+      const ts = now()
+      const raw = JSON.stringify(ev)
+      const h = {
+        'content-type': 'application/json',
+        'x-webhook-id': ev.id,
+        'x-webhook-event': ev.type,
+        'x-webhook-timestamp': ts,
+        'x-webhook-signature': sign(ts, raw),
+      }
+      const res = mkRes()
+      await mod.default(mkReq({ headers: h, body: raw, parsedBody: {} }), res)
+      out({ status: res.statusCode, body: res.body })
+    `)
+    expect(r.status).toBe(500)
+    expect(r.body).toEqual({ success: false, error: 'Unable to read raw webhook body.' })
+  })
+
+  test('Redis url and token are paired from the same source; production still requires a complete pair', () => {
+    const r = run(`
+      const kvOnly = {
+        NODE_ENV: 'production',
+        KV_REST_API_URL: 'https://kv.example.com',
+        KV_REST_API_TOKEN: 'kv-token',
+      }
+      const mismatch = {
+        NODE_ENV: 'production',
+        UPSTASH_REDIS_REST_URL: 'https://upstash.example.com',
+        KV_REST_API_TOKEN: 'kv-token',
+      }
+      const both = {
+        NODE_ENV: 'production',
+        UPSTASH_REDIS_REST_URL: 'https://upstash.example.com',
+        UPSTASH_REDIS_REST_TOKEN: 'upstash-token',
+        KV_REST_API_URL: 'https://kv.example.com',
+        KV_REST_API_TOKEN: 'kv-token',
+      }
+      const whitespaceKv = {
+        NODE_ENV: 'production',
+        UPSTASH_REDIS_REST_URL: '   ',
+        UPSTASH_REDIS_REST_TOKEN: '   ',
+        KV_REST_API_URL: ' https://kv.example.com ',
+        KV_REST_API_TOKEN: ' kv-token ',
+      }
+      const summary = (id) => ({ id, type: 'ping', handled: true, created_at: null, received_at: new Date().toISOString() })
+      const constructed = []
+      lib.setWgpRedisClientFactoryForTests((opts) => {
+        constructed.push(opts)
+        return { set: async () => 'OK', lpush: async () => 1, ltrim: async () => 'OK' }
+      })
+      let kvThrew = false
+      try { await lib.recordWgpEventOnce(summary('evt_kv1'), kvOnly) } catch (e) { kvThrew = e && e.name }
+      let mismatchName = null
+      try { await lib.recordWgpEventOnce(summary('evt_mm1'), mismatch) } catch (e) { mismatchName = e && e.name }
+      await lib.recordWgpEventOnce(summary('evt_both1'), both)
+      await lib.recordWgpEventOnce(summary('evt_ws1'), whitespaceKv)
+      lib.setWgpRedisClientFactoryForTests(null)
+      process.env.NODE_ENV = 'production'
+      process.env.UPSTASH_REDIS_REST_URL = 'https://upstash.example.com'
+      process.env.UPSTASH_REDIS_REST_TOKEN = ''
+      process.env.KV_REST_API_URL = ''
+      process.env.KV_REST_API_TOKEN = 'kv-token'
+      const ev = ${JSON.stringify(shipped)}
+      ev.id = 'evt_mm_handler'
+      const mismatchDelivery = await deliver(ev)
+      out({
+        kvCreds: lib.resolveWgpRedisCredentials(kvOnly),
+        mismatchCreds: lib.resolveWgpRedisCredentials(mismatch),
+        bothCreds: lib.resolveWgpRedisCredentials(both),
+        whitespaceCreds: lib.resolveWgpRedisCredentials(whitespaceKv),
+        kvThrew,
+        mismatchName,
+        constructed,
+        mismatchStatus: mismatchDelivery.status,
+      })
+    `)
+    expect(r.kvCreds).toEqual({ url: 'https://kv.example.com', token: 'kv-token' })
+    expect(r.mismatchCreds).toBe(null)
+    expect(r.bothCreds).toEqual({ url: 'https://upstash.example.com', token: 'upstash-token' })
+    expect(r.whitespaceCreds).toEqual({ url: 'https://kv.example.com', token: 'kv-token' })
+    expect(r.kvThrew).toBe(false)
+    expect(r.mismatchName).toBe('WgpEventStoreUnavailableError')
+    expect(r.constructed).toEqual([
+      { url: 'https://kv.example.com', token: 'kv-token' },
+      { url: 'https://upstash.example.com', token: 'upstash-token' },
+      { url: 'https://kv.example.com', token: 'kv-token' },
+    ])
+    expect(r.mismatchStatus).toBe(503)
+  })
+
+  test('when Redis SET NX returns null the delivery is acknowledged as a duplicate', () => {
+    const r = run(`
+      lib.setWgpRedisClientFactoryForTests((opts) => ({
+        set: async () => null,
+        lpush: async () => 1,
+        ltrim: async () => 'OK',
+      }))
+      process.env.NODE_ENV = 'production'
+      process.env.KV_REST_API_URL = 'https://kv.example.com'
+      process.env.KV_REST_API_TOKEN = 'kv-token'
+      const ev = ${JSON.stringify(shipped)}
+      ev.id = 'evt_dup_set_null'
+      out(await deliver(ev))
+    `)
+    expect(r.status).toBe(200)
+    expect(r.body).toMatchObject({ success: true, received: true, duplicate: true, id: 'evt_dup_set_null' })
   })
 })
 

@@ -56,6 +56,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(413).json({ success: false, error: 'Webhook payload too large.' })
   }
 
+  if (rawBody === null) {
+    console.error(`${LOG} Could not read raw request body; refusing to verify a parsed or missing body.`)
+    return res.status(500).json({ success: false, error: 'Unable to read raw webhook body.' })
+  }
+
   const secret = getWgpWebhookSecret()
   if (!secret) {
     console.error(`${LOG} WGP_WEBHOOK_SECRET is not configured; rejecting delivery.`)
