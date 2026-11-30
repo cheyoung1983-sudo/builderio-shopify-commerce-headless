@@ -1,7 +1,13 @@
 'use client'
 
 import React, { useEffect, useRef, useState, useCallback } from 'react'
-import { ShieldCheck, Loader2, AlertCircle, RefreshCw, CheckCircle2 } from 'lucide-react'
+import {
+  ShieldCheck,
+  Loader2,
+  AlertCircle,
+  RefreshCw,
+  CheckCircle2,
+} from 'lucide-react'
 
 declare global {
   interface Window {
@@ -14,7 +20,11 @@ export interface PersonaEmbeddedFlowProps {
   fields?: Record<string, any>
   templateId?: string
   environmentId?: string
-  onComplete: (data: { inquiryId: string; status: string; fields?: any }) => void
+  onComplete: (data: {
+    inquiryId: string
+    status: string
+    fields?: any
+  }) => void
   onCancel?: () => void
   onError?: (error: any) => void
   className?: string
@@ -46,7 +56,10 @@ export function PersonaEmbeddedFlow({
     isMountedRef.current = true
     return () => {
       isMountedRef.current = false
-      if (clientRef.current && typeof clientRef.current.destroy === 'function') {
+      if (
+        clientRef.current &&
+        typeof clientRef.current.destroy === 'function'
+      ) {
         try {
           clientRef.current.destroy()
         } catch {
@@ -59,7 +72,8 @@ export function PersonaEmbeddedFlow({
   // Dynamically load the Persona Web SDK
   const loadSdk = useCallback((): Promise<any> => {
     return new Promise((resolve, reject) => {
-      if (typeof window === 'undefined') return reject(new Error('Window unavailable'))
+      if (typeof window === 'undefined')
+        return reject(new Error('Window unavailable'))
       if (window.Persona) return resolve(window.Persona)
 
       const existingScript = document.getElementById('persona-web-sdk')
@@ -74,7 +88,8 @@ export function PersonaEmbeddedFlow({
       script.async = true
       script.crossOrigin = 'anonymous'
       script.onload = () => resolve(window.Persona)
-      script.onerror = () => reject(new Error('Failed to load Persona Web SDK script'))
+      script.onerror = () =>
+        reject(new Error('Failed to load Persona Web SDK script'))
       document.head.appendChild(script)
     })
   }, [])
@@ -104,7 +119,8 @@ export function PersonaEmbeddedFlow({
       const initData = await res.json()
       const returnedInquiryId = initData.inquiry_id
       const sessionToken = initData.session_token
-      const resolvedEnvId = environmentId || initData.environment_id || 'env_sandbox'
+      const resolvedEnvId =
+        environmentId || initData.environment_id || 'env_sandbox'
       const sandboxMode = Boolean(initData.is_sandbox)
 
       if (!isMountedRef.current) return
@@ -122,7 +138,10 @@ export function PersonaEmbeddedFlow({
       if (!isMountedRef.current) return
 
       // Clean up any existing client before reinitializing
-      if (clientRef.current && typeof clientRef.current.destroy === 'function') {
+      if (
+        clientRef.current &&
+        typeof clientRef.current.destroy === 'function'
+      ) {
         try {
           clientRef.current.destroy()
         } catch {
@@ -139,12 +158,19 @@ export function PersonaEmbeddedFlow({
             clientRef.current.open()
           }
         },
-        onComplete: ({ inquiryId: completedId, status, fields: returnedFields }: any) => {
+        onComplete: ({
+          inquiryId: completedId,
+          status,
+          fields: returnedFields,
+        }: any) => {
           if (!isMountedRef.current) return
           setIsCompleted(true)
           setLoading(false)
           onComplete({ inquiryId: completedId, status, fields: returnedFields })
-          if (clientRef.current && typeof clientRef.current.destroy === 'function') {
+          if (
+            clientRef.current &&
+            typeof clientRef.current.destroy === 'function'
+          ) {
             clientRef.current.destroy()
           }
         },
@@ -174,10 +200,18 @@ export function PersonaEmbeddedFlow({
       setError(err?.message || 'Failed to initialize verification')
       if (onError) onError(err)
     }
-  }, [referenceId, fields, templateId, environmentId, loadSdk, onComplete, onCancel, onError])
+  }, [
+    referenceId,
+    fields,
+    templateId,
+    environmentId,
+    loadSdk,
+    onComplete,
+    onCancel,
+    onError,
+  ])
 
   // Verification initiated manually or via action
-
 
   // Sandbox simulation handler
   const handleSimulatePass = () => {
@@ -190,21 +224,29 @@ export function PersonaEmbeddedFlow({
   }
 
   return (
-    <div className={`p-4 bg-white rounded-2xl border border-neutral-200 shadow-xs ${className}`}>
+    <div
+      className={`p-4 bg-white rounded-2xl border border-neutral-200 shadow-xs ${className}`}
+    >
       <div className="flex items-center gap-3 mb-3">
         <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
           <ShieldCheck className="w-5 h-5" />
         </div>
         <div>
-          <h4 className="text-sm font-semibold text-neutral-900">Persona Identity Verification</h4>
-          <p className="text-xs text-neutral-500">Secure embedded verification module</p>
+          <h4 className="text-sm font-semibold text-neutral-900">
+            Persona Identity Verification
+          </h4>
+          <p className="text-xs text-neutral-500">
+            Secure embedded verification module
+          </p>
         </div>
       </div>
 
       {loading && (
         <div className="py-8 flex flex-col items-center justify-center gap-2 text-neutral-600">
           <Loader2 className="w-6 h-6 animate-spin text-emerald-700" />
-          <span className="text-xs font-medium">Connecting to Persona Embedded Flow...</span>
+          <span className="text-xs font-medium">
+            Connecting to Persona Embedded Flow...
+          </span>
         </div>
       )}
 
@@ -236,11 +278,16 @@ export function PersonaEmbeddedFlow({
       {isSandbox && !isCompleted && !loading && (
         <div className="p-3.5 bg-neutral-50 border border-neutral-200 rounded-xl text-xs space-y-2.5">
           <div className="flex items-center justify-between">
-            <span className="font-medium text-neutral-700">Sandbox / Pre-create Demo Mode</span>
-            <span className="font-mono text-[11px] text-neutral-500">{inquiryId}</span>
+            <span className="font-medium text-neutral-700">
+              Sandbox / Pre-create Demo Mode
+            </span>
+            <span className="font-mono text-[11px] text-neutral-500">
+              {inquiryId}
+            </span>
           </div>
           <p className="text-neutral-500">
-            Inquiry pre-created on backend. In production with live Persona API credentials, the embedded modal opens automatically.
+            Inquiry pre-created on backend. In production with live Persona API
+            credentials, the embedded modal opens automatically.
           </p>
           <div className="flex items-center gap-2 pt-1">
             <button

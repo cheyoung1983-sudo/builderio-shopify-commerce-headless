@@ -1,4 +1,5 @@
 import type { GetServerSideProps, InferGetServerSidePropsType } from 'next'
+import Head from 'next/head'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import Link from 'next/link'
@@ -64,10 +65,32 @@ export default function Homepage({
 
   if (isMaintenance) return null
 
+  const localBusinessJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'LocalBusiness',
+    name: 'Display & Cell Pros LLC',
+    url: 'https://www.displaycellpros.com',
+    telephone: '+1-509-255-3852',
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: 'Spokane',
+      addressRegion: 'WA',
+      addressCountry: 'US',
+    },
+    areaServed: 'Spokane, WA',
+    priceRange: '$$',
+  }
+
   if (page) {
     return (
       <>
         <DynamicSEO page={page} />
+        <Head>
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd).replace(/</g, '\\u003c') }}
+          />
+        </Head>
         <BuilderComponent
           key={page.id || 'page'}
           options={{ enrich: true }}
@@ -85,6 +108,12 @@ export default function Homepage({
         title="Mail-In Screen & Device Repair in Spokane | DisplayCellPros"
         description="Professional OEM & premium repairs for smartphones, gaming consoles, and computers. Mail-in repair is available now from Spokane, WA."
       />
+      <Head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd).replace(/</g, '\\u003c') }}
+        />
+      </Head>
       <main className="min-h-screen bg-neutral-50/50 py-10">
         <section className="w-full max-w-7xl mx-auto px-4 text-center sm:px-6 lg:px-8">
           <h1 className="text-4xl font-bold tracking-tight text-neutral-900 sm:text-5xl">

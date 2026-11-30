@@ -2,9 +2,18 @@ const fs = require('fs')
 const path = require('path')
 
 describe('Repair Status Tracker Component & Real-Time Firestore Sync', () => {
-  const componentPath = path.resolve(__dirname, '../components/services/RepairStatusTracker.tsx')
-  const apiPath = path.resolve(__dirname, '../pages/api/repair-requests/[rms].ts')
-  const servicesFaqPagePath = path.resolve(__dirname, '../pages/services-faq.tsx')
+  const componentPath = path.resolve(
+    __dirname,
+    '../components/services/RepairStatusTracker.tsx'
+  )
+  const apiPath = path.resolve(
+    __dirname,
+    '../pages/api/repair-requests/[rms].ts'
+  )
+  const servicesFaqPagePath = path.resolve(
+    __dirname,
+    '../pages/services-faq.tsx'
+  )
 
   test('RepairStatusTracker component exists', () => {
     expect(fs.existsSync(componentPath)).toBe(true)
@@ -12,7 +21,9 @@ describe('Repair Status Tracker Component & Real-Time Firestore Sync', () => {
 
   test('uses Firebase Firestore onSnapshot listener for real-time updates', () => {
     const content = fs.readFileSync(componentPath, 'utf8')
-    expect(content).toContain("import { doc, onSnapshot } from 'firebase/firestore'")
+    expect(content).toContain(
+      "import { doc, onSnapshot } from 'firebase/firestore'"
+    )
     expect(content).toContain('onSnapshot(')
     expect(content).toContain("'repair_requests'")
     expect(content).toContain('Live Firestore Feed')
@@ -43,7 +54,6 @@ describe('Repair Status Tracker Component & Real-Time Firestore Sync', () => {
     expect(apiContent).toContain('createRateLimiter')
     expect(apiContent).not.toMatch(/DEMO|DCP-RMS-1000/)
   })
-
 
   test('pages/services-faq.tsx renders RepairStatusTracker', () => {
     const content = fs.readFileSync(servicesFaqPagePath, 'utf8')

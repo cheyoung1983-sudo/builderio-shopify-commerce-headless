@@ -1,7 +1,10 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { PERSONA_API_KEY, personaRequest } from '../../../services/persona'
 
-export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+export default async function handler(
+  req: NextApiRequest,
+  res: NextApiResponse
+) {
   if (req.method !== 'GET') {
     return res.status(405).json({ success: false, error: 'Method not allowed' })
   }
@@ -9,7 +12,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   const { inquiryId } = req.query
 
   if (!inquiryId || typeof inquiryId !== 'string') {
-    return res.status(400).json({ success: false, error: 'Missing inquiryId parameter' })
+    return res
+      .status(400)
+      .json({ success: false, error: 'Missing inquiryId parameter' })
   }
 
   // Sandbox mock response if API key is not configured
@@ -37,12 +42,18 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         {
           id: 'ver_gov_1',
           type: 'verification/government-id',
-          attributes: { status: 'passed', 'check-results': { 'document-verification': 'passed' } },
+          attributes: {
+            status: 'passed',
+            'check-results': { 'document-verification': 'passed' },
+          },
         },
         {
           id: 'ver_selfie_1',
           type: 'verification/selfie',
-          attributes: { status: 'passed', 'check-results': { 'face-match': 'passed' } },
+          attributes: {
+            status: 'passed',
+            'check-results': { 'face-match': 'passed' },
+          },
         },
       ],
       is_sandbox: true,
@@ -50,12 +61,16 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 
   try {
-    const response = await personaRequest(`/inquiries/${inquiryId}?include=verifications`)
+    const response = await personaRequest(
+      `/inquiries/${inquiryId}?include=verifications`
+    )
     const json = await response.json()
     const inquiry = json?.data || null
     const included = json?.included || []
 
-    const verifications = included.filter((item: any) => item.type && item.type.startsWith('verification/'))
+    const verifications = included.filter(
+      (item: any) => item.type && item.type.startsWith('verification/')
+    )
 
     return res.status(200).json({
       success: true,

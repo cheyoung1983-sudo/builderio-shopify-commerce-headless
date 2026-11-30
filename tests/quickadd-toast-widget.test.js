@@ -12,14 +12,14 @@ describe('quick add shows exactly one toast', () => {
     expect(ctx).toMatch(/showCartToast\(/)
   })
 
-  test.each(['components/products/ProductCard.tsx', 'components/products/ProductGrid.tsx'])(
-    '%s does not show its own cart toast after cart.addItem',
-    (file) => {
-      const src = read(file)
-      expect(src).toMatch(/cart\.addItem\(/)
-      expect(src).not.toMatch(/showCartToast/)
-    }
-  )
+  test.each([
+    'components/products/ProductCard.tsx',
+    'components/products/ProductGrid.tsx',
+  ])('%s does not show its own cart toast after cart.addItem', (file) => {
+    const src = read(file)
+    expect(src).toMatch(/cart\.addItem\(/)
+    expect(src).not.toMatch(/showCartToast/)
+  })
 
   test('only one ToastContainer is mounted', () => {
     const layout = read('components/common/Layout.tsx')

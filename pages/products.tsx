@@ -5,7 +5,10 @@ import { useSafeRouter } from '../lib/hooks/useSafeRouter'
 import { ProductGrid } from '../components/products/ProductGrid'
 import { ProductGridSkeleton } from '../components/products/ProductGridSkeleton'
 import { Breadcrumbs } from '../components/common/Breadcrumbs'
-import { fetchAllAvailableProducts, ShopifyProductNode } from '../services/shopify'
+import {
+  fetchAllAvailableProducts,
+  ShopifyProductNode,
+} from '../services/shopify'
 import { getLayoutProps } from '../lib/get-layout-props'
 
 export async function getStaticProps(context: GetStaticPropsContext) {
@@ -44,7 +47,8 @@ export default function ProductsPage({
 }: InferGetStaticPropsType<typeof getStaticProps>) {
   const router = useSafeRouter()
   const qParam = typeof router.query.q === 'string' ? router.query.q : ''
-  const categoryParam = typeof router.query.category === 'string' ? router.query.category : ''
+  const categoryParam =
+    typeof router.query.category === 'string' ? router.query.category : ''
 
   if (router.isFallback) {
     return (
@@ -52,7 +56,10 @@ export default function ProductsPage({
         <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-4">
           <Breadcrumbs
             id="products-fallback-breadcrumbs"
-            items={[{ label: 'Home', href: '/' }, { label: 'Products', isCurrent: true }]}
+            items={[
+              { label: 'Home', href: '/' },
+              { label: 'Products', isCurrent: true },
+            ]}
             variant="contained"
             showHomeIcon={true}
           />
@@ -85,9 +92,17 @@ export default function ProductsPage({
           {
             label: categoryParam,
             isCurrent: !qParam,
-            ...(qParam ? { href: `/products?category=${encodeURIComponent(categoryParam)}` } : {}),
+            ...(qParam
+              ? {
+                  href: `/products?category=${encodeURIComponent(
+                    categoryParam
+                  )}`,
+                }
+              : {}),
           },
-          ...(qParam ? [{ label: `Search: "${qParam}"`, isCurrent: true }] : []),
+          ...(qParam
+            ? [{ label: `Search: "${qParam}"`, isCurrent: true }]
+            : []),
         ]
       : qParam
       ? [

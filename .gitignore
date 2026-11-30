@@ -44,6 +44,7 @@ mcp-debug.log
 # nested git worktrees used to isolate concurrent agent sessions
 .worktrees/
 .claude/worktrees/
+builderio-shopify-commerce-headless/
 
 # dev
 framework

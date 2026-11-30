@@ -5,15 +5,26 @@ import { Breadcrumbs } from '../components/common/Breadcrumbs'
 import { OrderTracking } from '../components/orders'
 import { RepairStatusTracker } from '../components/services/RepairStatusTracker'
 import { ReservationMapOverlay } from '../components/tribal/ReservationMapOverlay'
-import { Truck, ShieldCheck, Clock, Headphones, ShoppingBag, Wrench } from 'lucide-react'
+import {
+  Truck,
+  ShieldCheck,
+  Clock,
+  Headphones,
+  ShoppingBag,
+  Wrench,
+} from 'lucide-react'
 
 export default function OrderTrackingPage() {
   const router = useRouter()
-  const orderIdQuery = typeof router.query.orderId === 'string' ? router.query.orderId : ''
-  const emailQuery = typeof router.query.email === 'string' ? router.query.email : ''
+  const orderIdQuery =
+    typeof router.query.orderId === 'string' ? router.query.orderId : ''
+  const emailQuery =
+    typeof router.query.email === 'string' ? router.query.email : ''
   const rmsQuery = typeof router.query.rms === 'string' ? router.query.rms : ''
 
-  const [activeTab, setActiveTab] = useState<'parts' | 'repairs'>(rmsQuery ? 'repairs' : 'parts')
+  const [activeTab, setActiveTab] = useState<'parts' | 'repairs'>(
+    rmsQuery ? 'repairs' : 'parts'
+  )
 
   useEffect(() => {
     if (rmsQuery && activeTab !== 'repairs') {
@@ -32,7 +43,10 @@ export default function OrderTrackingPage() {
           name="description"
           content="Track your DisplayCellPros parts shipment or live mail-in repair cleanroom diagnostics in real-time."
         />
-        <meta property="og:title" content="Track Order & Repair Status | DisplayCellPros" />
+        <meta
+          property="og:title"
+          content="Track Order & Repair Status | DisplayCellPros"
+        />
         <meta
           property="og:description"
           content="Track parts shipments or real-time mail-in repair status from DisplayCellPros cleanroom facility."
@@ -96,9 +110,7 @@ export default function OrderTrackingPage() {
           {/* Tab 2: Mail-In Repair Status Tracker */}
           {activeTab === 'repairs' && (
             <div>
-              <RepairStatusTracker
-                initialRms={rmsQuery || ''}
-              />
+              <RepairStatusTracker initialRms={rmsQuery || ''} />
             </div>
           )}
 
@@ -118,7 +130,9 @@ export default function OrderTrackingPage() {
                 <Truck className="w-4 h-4 text-emerald-700" />
               </div>
               <div>
-                <h4 className="text-xs font-bold text-neutral-900">Tracked Courier</h4>
+                <h4 className="text-xs font-bold text-neutral-900">
+                  Tracked Courier
+                </h4>
                 <p className="text-[11px] text-neutral-600 mt-0.5">
                   Full step-by-step telemetry via FedEx &amp; UPS Priority.
                 </p>
@@ -130,7 +144,9 @@ export default function OrderTrackingPage() {
                 <ShieldCheck className="w-4 h-4 text-emerald-700" />
               </div>
               <div>
-                <h4 className="text-xs font-bold text-neutral-900">Cleanroom Bench QA</h4>
+                <h4 className="text-xs font-bold text-neutral-900">
+                  Cleanroom Bench QA
+                </h4>
                 <p className="text-[11px] text-neutral-600 mt-0.5">
                   Screens and batteries are bench-tested before boxing.
                 </p>
@@ -142,7 +158,9 @@ export default function OrderTrackingPage() {
                 <Clock className="w-4 h-4 text-emerald-700" />
               </div>
               <div>
-                <h4 className="text-xs font-bold text-neutral-900">24-48h Bench TAT</h4>
+                <h4 className="text-xs font-bold text-neutral-900">
+                  24-48h Bench TAT
+                </h4>
                 <p className="text-[11px] text-neutral-600 mt-0.5">
                   Fast hardware turnaround with insured overnight return.
                 </p>
@@ -154,7 +172,9 @@ export default function OrderTrackingPage() {
                 <Headphones className="w-4 h-4 text-emerald-700" />
               </div>
               <div>
-                <h4 className="text-xs font-bold text-neutral-900">Technician Desk</h4>
+                <h4 className="text-xs font-bold text-neutral-900">
+                  Technician Desk
+                </h4>
                 <p className="text-[11px] text-neutral-600 mt-0.5">
                   Direct hardware support from certified repair specialists.
                 </p>

@@ -3,7 +3,7 @@
  * Central service for Persona API interactions.
  */
 
-export const PERSONA_API_KEY = process.env.PERSONA_API_KEY;
+export const PERSONA_API_KEY = process.env.PERSONA_API_KEY
 
 export class PersonaError extends Error {
   constructor(
@@ -11,25 +11,25 @@ export class PersonaError extends Error {
     public statusCode: number,
     public detail?: any
   ) {
-    super(message);
-    this.name = 'PersonaError';
+    super(message)
+    this.name = 'PersonaError'
   }
 }
 
 export async function personaRequest(path: string, options: RequestInit = {}) {
   if (!PERSONA_API_KEY) {
-    throw new Error('Persona API key not configured.');
+    throw new Error('Persona API key not configured.')
   }
 
   const response = await fetch(`https://api.withpersona.com/api/v1${path}`, {
     ...options,
     headers: {
-      'Authorization': `Bearer ${PERSONA_API_KEY}`,
+      Authorization: `Bearer ${PERSONA_API_KEY}`,
       'Content-Type': 'application/json',
       'Persona-Version': '2023-01-05',
       ...options.headers,
     },
-  });
+  })
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}))
@@ -59,12 +59,16 @@ export async function createPersonaInquiry(params: {
     const webViewParam = params.isWebView ? '&is-webview=true' : ''
     return {
       id: mockId,
-      hostedUrl: `https://withpersona.com/verify?inquiry-id=${encodeURIComponent(mockId)}${webViewParam}`,
+      hostedUrl: `https://withpersona.com/verify?inquiry-id=${encodeURIComponent(
+        mockId
+      )}${webViewParam}`,
     }
   }
 
   const templateId =
-    params.inquiryTemplateId || process.env.PERSONA_INQUIRY_TEMPLATE_ID || 'itmpl_tribal_id'
+    params.inquiryTemplateId ||
+    process.env.PERSONA_INQUIRY_TEMPLATE_ID ||
+    'itmpl_tribal_id'
 
   const response = await personaRequest('/inquiries', {
     method: 'POST',
@@ -85,14 +89,18 @@ export async function createPersonaInquiry(params: {
   const webViewParam = params.isWebView ? '&is-webview=true' : ''
   return {
     id: inqId,
-    hostedUrl: `https://withpersona.com/verify?inquiry-id=${encodeURIComponent(inqId)}${webViewParam}`,
+    hostedUrl: `https://withpersona.com/verify?inquiry-id=${encodeURIComponent(
+      inqId
+    )}${webViewParam}`,
   }
 }
 
 /**
  * Searches for an existing incomplete inquiry ('created' or 'pending') by reference ID.
  */
-export async function findIncompleteInquiry(referenceId: string): Promise<any | null> {
+export async function findIncompleteInquiry(
+  referenceId: string
+): Promise<any | null> {
   if (!PERSONA_API_KEY) {
     return null
   }
@@ -115,7 +123,9 @@ export async function findIncompleteInquiry(referenceId: string): Promise<any | 
 /**
  * Generates a session token for resuming a pending inquiry.
  */
-export async function createSessionToken(inquiryId: string): Promise<string | null> {
+export async function createSessionToken(
+  inquiryId: string
+): Promise<string | null> {
   if (!PERSONA_API_KEY) {
     return `sess_sandbox_${Date.now()}`
   }
@@ -135,15 +145,20 @@ export async function createSessionToken(inquiryId: string): Promise<string | nu
 /**
  * Generates a One-Time Link (OTL) for resuming a browser hosted flow securely.
  */
-export async function generateOneTimeLink(inquiryId: string): Promise<string | null> {
+export async function generateOneTimeLink(
+  inquiryId: string
+): Promise<string | null> {
   if (!PERSONA_API_KEY) {
     return `https://inquiry.withpersona.com/verify?code=otl_sandbox_${Date.now()}`
   }
   try {
-    const response = await personaRequest(`/inquiries/${inquiryId}/generate-one-time-link`, {
-      method: 'POST',
-      body: JSON.stringify({ meta: {} }),
-    })
+    const response = await personaRequest(
+      `/inquiries/${inquiryId}/generate-one-time-link`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ meta: {} }),
+      }
+    )
     const json = await response.json()
     return json?.meta?.['one-time-link-code']
       ? `https://inquiry.withpersona.com/verify?code=${json.meta['one-time-link-code']}`
@@ -153,4 +168,3 @@ export async function generateOneTimeLink(inquiryId: string): Promise<string | n
     return null
   }
 }
-

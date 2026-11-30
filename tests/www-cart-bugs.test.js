@@ -132,8 +132,8 @@ describe('2. line item properties and cart note reach Shopify', () => {
   test('Storefront cart fragment reads line attributes and the cart note', () => {
     const src = read('services/shopify.ts')
     const fragment = src.slice(src.indexOf('fragment CartFragment'), src.indexOf('export const CART_QUERY'))
-    expect(fragment).toMatch(/\n\s+note\n/)
-    expect(fragment).toMatch(/quantity\n\s+attributes \{\n\s+key\n\s+value/)
+    expect(fragment).toMatch(/\r?\n\s+note\r?\n/)
+    expect(fragment).toMatch(/quantity\r?\n\s+attributes \{\r?\n\s+key\r?\n\s+value/)
     expect(src).toMatch(/cartNoteUpdate\(cartId: \$cartId, note: \$note\)/)
   })
 })

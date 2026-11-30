@@ -16,7 +16,13 @@ export interface MetadataOptions {
   image?: string
   canonical?: string
   url?: string
-  type?: 'website' | 'article' | 'book' | 'profile' | 'music.song' | 'video.movie'
+  type?:
+    | 'website'
+    | 'article'
+    | 'book'
+    | 'profile'
+    | 'music.song'
+    | 'video.movie'
   noindex?: boolean
   nofollow?: boolean
   keywords?: string | string[]
@@ -92,7 +98,10 @@ export function getBaseUrl(): string {
 /**
  * Strips HTML tags and collapses whitespace, trimming to max characters for meta descriptions
  */
-export function cleanMetaDescription(text?: string | null, maxLength = 160): string {
+export function cleanMetaDescription(
+  text?: string | null,
+  maxLength = 160
+): string {
   if (!text) return DEFAULT_DESCRIPTION
   const cleaned = text
     .replace(/<[^>]*>/gm, ' ')
@@ -163,7 +172,8 @@ export function generateProductSeo(product: any, siteUrl?: string) {
   const url = `${baseUrl}/product/${product.handle || ''}`
 
   // Resolve price and currency across different data structures
-  const firstVariantNode = product.variants?.edges?.[0]?.node || product.variants?.[0]
+  const firstVariantNode =
+    product.variants?.edges?.[0]?.node || product.variants?.[0]
   const price =
     firstVariantNode?.price?.amount ||
     product.priceRange?.minVariantPrice?.amount ||
@@ -191,11 +201,16 @@ export function generateProductSeo(product: any, siteUrl?: string) {
       ? [
           {
             label: product.productType,
-            href: `/products?category=${encodeURIComponent(product.productType)}`,
+            href: `/products?category=${encodeURIComponent(
+              product.productType
+            )}`,
           },
         ]
       : []),
-    { label: product.title || 'Product', href: `/product/${product.handle || ''}` },
+    {
+      label: product.title || 'Product',
+      href: `/product/${product.handle || ''}`,
+    },
   ]
 
   return {
@@ -265,16 +280,17 @@ export function generateProductSeo(product: any, siteUrl?: string) {
   }
 }
 
-export function generatePageSeo(page: any, siteUrl?: string, customPath?: string) {
+export function generatePageSeo(
+  page: any,
+  siteUrl?: string,
+  customPath?: string
+) {
   if (!page) return {}
   const baseUrl = siteUrl || getBaseUrl()
   const pageData = page.data || {}
 
   const rawTitle =
-    pageData.title ||
-    pageData.metaTitle ||
-    page.name ||
-    DEFAULT_TITLE
+    pageData.title || pageData.metaTitle || page.name || DEFAULT_TITLE
   const title = rawTitle.includes('DisplayCellPros')
     ? rawTitle
     : `${rawTitle} | DisplayCellPros`
@@ -291,7 +307,9 @@ export function generatePageSeo(page: any, siteUrl?: string, customPath?: string
     DEFAULT_OG_IMAGE
 
   const pathname = customPath || pageData.url || page.url || ''
-  const url = `${baseUrl}${pathname.startsWith('/') ? pathname : `/${pathname}`}`
+  const url = `${baseUrl}${
+    pathname.startsWith('/') ? pathname : `/${pathname}`
+  }`
 
   return {
     title,
@@ -339,36 +357,43 @@ export function generatePageSeo(page: any, siteUrl?: string, customPath?: string
 export function generateCollectionSeo(collection: any, siteUrl?: string) {
   if (!collection) return {}
   const baseUrl = siteUrl || getBaseUrl()
-  const rawTitle = collection.title ? `${collection.title} | DisplayCellPros` : 'Collection | DisplayCellPros'
-  const title = rawTitle.includes('DisplayCellPros') ? rawTitle : `${rawTitle} | DisplayCellPros`
+  const rawTitle = collection.title
+    ? `${collection.title} | DisplayCellPros`
+    : 'Collection | DisplayCellPros'
+  const title = rawTitle.includes('DisplayCellPros')
+    ? rawTitle
+    : `${rawTitle} | DisplayCellPros`
   const description = cleanMetaDescription(
     collection.description ||
       'Browse our curated collection of professional replacement screens and repair components.',
     158
   )
   const image =
-    collection.image?.src ||
-    collection.image?.url ||
-    DEFAULT_OG_IMAGE
+    collection.image?.src || collection.image?.url || DEFAULT_OG_IMAGE
   const url = `${baseUrl}/collection/${collection.handle || ''}`
 
   const breadcrumbItems = [
     { label: 'Home', href: '/' },
     { label: 'Products', href: '/products' },
-    { label: collection.title || 'Collection', href: `/collection/${collection.handle || ''}` },
+    {
+      label: collection.title || 'Collection',
+      href: `/collection/${collection.handle || ''}`,
+    },
   ]
 
   const rawProducts = collection.products?.edges || collection.products || []
-  const itemListElements = rawProducts.slice(0, 16).map((item: any, index: number) => {
-    const pNode = item.node || item
-    const pUrl = `${baseUrl}/product/${pNode.handle || ''}`
-    return {
-      '@type': 'ListItem',
-      position: index + 1,
-      url: pUrl,
-      name: pNode.title || 'Replacement Part',
-    }
-  })
+  const itemListElements = rawProducts
+    .slice(0, 16)
+    .map((item: any, index: number) => {
+      const pNode = item.node || item
+      const pUrl = `${baseUrl}/product/${pNode.handle || ''}`
+      return {
+        '@type': 'ListItem',
+        position: index + 1,
+        url: pUrl,
+        name: pNode.title || 'Replacement Part',
+      }
+    })
 
   const collectionPageJsonLd: Record<string, any> = {
     '@context': 'https://schema.org/',
@@ -445,15 +470,17 @@ export function constructMetadata({
   authors,
 }: MetadataOptions = {}): NextMetadata {
   const baseUrl = getBaseUrl()
-  const resolvedTitle = title.includes(DEFAULT_SITE_NAME) ? title : `${title} | ${DEFAULT_SITE_NAME}`
+  const resolvedTitle = title.includes(DEFAULT_SITE_NAME)
+    ? title
+    : `${title} | ${DEFAULT_SITE_NAME}`
   const resolvedDescription = cleanMetaDescription(description, 160)
   const resolvedUrl = canonical || url || baseUrl
 
   const keywordsArray = Array.isArray(keywords)
     ? keywords
     : typeof keywords === 'string'
-      ? keywords.split(',').map((k) => k.trim())
-      : undefined
+    ? keywords.split(',').map((k) => k.trim())
+    : undefined
 
   return {
     title: resolvedTitle,
@@ -506,12 +533,17 @@ export function constructMetadata({
 /**
  * Generates a dynamic Next.js Metadata object from a Shopify product
  */
-export function generateProductMetadata(product: any, siteUrl?: string): NextMetadata {
+export function generateProductMetadata(
+  product: any,
+  siteUrl?: string
+): NextMetadata {
   if (!product) return constructMetadata()
   const baseUrl = siteUrl || getBaseUrl()
 
   const rawTitle = product.seo?.title || product.title || 'Product'
-  const title = rawTitle.includes(DEFAULT_SITE_NAME) ? rawTitle : `${rawTitle} | ${DEFAULT_SITE_NAME}`
+  const title = rawTitle.includes(DEFAULT_SITE_NAME)
+    ? rawTitle
+    : `${rawTitle} | ${DEFAULT_SITE_NAME}`
 
   const rawDesc =
     product.seo?.description ||
@@ -539,7 +571,8 @@ export function generateProductMetadata(product: any, siteUrl?: string): NextMet
   const handle = product.handle || ''
   const canonicalUrl = `${baseUrl}/product/${handle}`
 
-  const firstVariantNode = product.variants?.edges?.[0]?.node || product.variants?.[0]
+  const firstVariantNode =
+    product.variants?.edges?.[0]?.node || product.variants?.[0]
   const price =
     firstVariantNode?.price?.amount ||
     product.priceRange?.minVariantPrice?.amount ||
@@ -602,23 +635,30 @@ export function generateProductMetadata(product: any, siteUrl?: string): NextMet
 /**
  * Generates a dynamic Next.js Metadata object from a Shopify collection
  */
-export function generateCollectionMetadata(collection: any, siteUrl?: string): NextMetadata {
+export function generateCollectionMetadata(
+  collection: any,
+  siteUrl?: string
+): NextMetadata {
   if (!collection) return constructMetadata()
   const baseUrl = siteUrl || getBaseUrl()
 
-  const rawTitle = collection.title ? `${collection.title} | ${DEFAULT_SITE_NAME}` : `Collection | ${DEFAULT_SITE_NAME}`
-  const title = rawTitle.includes(DEFAULT_SITE_NAME) ? rawTitle : `${rawTitle} | ${DEFAULT_SITE_NAME}`
+  const rawTitle = collection.title
+    ? `${collection.title} | ${DEFAULT_SITE_NAME}`
+    : `Collection | ${DEFAULT_SITE_NAME}`
+  const title = rawTitle.includes(DEFAULT_SITE_NAME)
+    ? rawTitle
+    : `${rawTitle} | ${DEFAULT_SITE_NAME}`
 
   const description = cleanMetaDescription(
     collection.description ||
-      `Explore our ${collection.title || 'replacement parts'} collection. Premium screens and components at DisplayCellPros.`,
+      `Explore our ${
+        collection.title || 'replacement parts'
+      } collection. Premium screens and components at DisplayCellPros.`,
     160
   )
 
   const image =
-    collection.image?.src ||
-    collection.image?.url ||
-    DEFAULT_OG_IMAGE
+    collection.image?.src || collection.image?.url || DEFAULT_OG_IMAGE
 
   const handle = collection.handle || ''
   const canonicalUrl = `${baseUrl}/collection/${handle}`
