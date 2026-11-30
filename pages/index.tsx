@@ -88,7 +88,7 @@ export default function Homepage({
         <Head>
           <script
             type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd) }}
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd).replace(/</g, '\\u003c') }}
           />
         </Head>
         <BuilderComponent
@@ -111,7 +111,7 @@ export default function Homepage({
       <Head>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd).replace(/</g, '\\u003c') }}
         />
       </Head>
       <main className="min-h-screen bg-neutral-50/50 py-10">

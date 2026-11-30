@@ -5,28 +5,10 @@ import { db } from '../../../lib/firebase'
 import { toSafeSummary } from '../../../lib/repair-lookup'
 
 // Status by RMS number only. Returns the customer-safe summary (no passcode,
-// IMEI, address, phone or email) and never any demo data in production.
+// IMEI, address, phone or email) and never any demo data.
 const rateLimiter = createRateLimiter({ maxRequests: 10, windowMs: 60_000 })
 const RMS_PATTERN = /^[A-Z0-9-]{4,40}$/
 const NOT_FOUND = { success: false, error: 'No repair matched that Repair Request ID.' }
-
-// Development-only demo seeds (never returned in production)
-const DEV_SEEDS: Record<string, Record<string, unknown>> = {
-  'DCP-RMS-100001': {
-    status: 'bench_diagnostic',
-    deviceModel: 'iPhone 14 Pro',
-    issue: 'Cracked screen',
-    stage: 'Bench Triage & Repair',
-    updatedAt: '2026-11-01T10:00:00Z',
-  },
-  'DCP-RMS-100002': {
-    status: 'inbound_transit',
-    deviceModel: 'Samsung Galaxy S23',
-    issue: 'Battery replacement',
-    stage: 'Inbound Transit',
-    updatedAt: '2026-11-02T14:00:00Z',
-  },
-}
 
 function getClientKey(req: NextApiRequest): string {
   const forwarded = req.headers['x-forwarded-for']
@@ -60,12 +42,5 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       // fall through to not-found
     }
   }
-
-  // Dev-only seeds: only available in non-production environments
-  if (process.env.NODE_ENV !== 'production' && DEV_SEEDS[rms]) {
-    return res.status(200).json({ success: true, record: toSafeSummary(rms, DEV_SEEDS[rms]) })
-  }
-
   return res.status(404).json(NOT_FOUND)
 }
-

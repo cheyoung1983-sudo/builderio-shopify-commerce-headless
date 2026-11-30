@@ -227,7 +227,7 @@ const FAQ_DATABASE: FaqItem[] = [
     bulletPoints: [
       'Customer Responsibility: Please use your device until the battery indicator reads under 30% before powering down.',
       'UN3481 Packaging Markings: Our mailer boxes are pre-printed with official UN3481 red-hatched dangerous goods warning borders and a 24/7 emergency response hotline.',
-      'Pay-On-Use Shipping: Prepaid labels are Pay-On-Use — no charge until your package is accepted at the USPS counter.',
+      'Prepaid Label Billing: Postage is billed upon carrier acceptance at the counter.',
     ],
   },
   {
