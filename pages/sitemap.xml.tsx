@@ -2,7 +2,11 @@ import type { GetServerSideProps } from 'next'
 import shopifyConfig from '@config/shopify'
 import { getAllCollectionPaths } from '@lib/shopify/storefront-data-hooks/src/api/operations'
 import { fetchAllAvailableProducts, storefrontFetch } from '../services/shopify'
-import { POLICY_ROUTES, SHOP_POLICIES_QUERY, type PolicyHandle } from '../lib/shopify-policies'
+import {
+  POLICY_ROUTES,
+  SHOP_POLICIES_QUERY,
+  type PolicyHandle,
+} from '../lib/shopify-policies'
 
 const SITE_URL = 'https://www.displaycellpros.com'
 
@@ -21,7 +25,10 @@ const SHOPIFY_TIMEOUT_MS = 8000
 
 function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error(`timed out after ${ms}ms`)), ms)
+    const timer = setTimeout(
+      () => reject(new Error(`timed out after ${ms}ms`)),
+      ms
+    )
     promise.then(
       (value) => {
         clearTimeout(timer)
@@ -51,7 +58,11 @@ function isValidHandle(handle: unknown): handle is string {
 async function getProductHandles(): Promise<string[]> {
   try {
     const result = await withTimeout(
-      fetchAllAvailableProducts({ onlyAvailable: false, maxProducts: 1000, timeoutMs: SHOPIFY_TIMEOUT_MS }),
+      fetchAllAvailableProducts({
+        onlyAvailable: false,
+        maxProducts: 1000,
+        timeoutMs: SHOPIFY_TIMEOUT_MS,
+      }),
       SHOPIFY_TIMEOUT_MS + 1000
     )
     return result.products.map((p) => p.handle).filter(isValidHandle)
@@ -63,7 +74,10 @@ async function getProductHandles(): Promise<string[]> {
 
 async function getCollectionHandles(): Promise<string[]> {
   try {
-    const handles = await withTimeout(getAllCollectionPaths(shopifyConfig), SHOPIFY_TIMEOUT_MS)
+    const handles = await withTimeout(
+      getAllCollectionPaths(shopifyConfig),
+      SHOPIFY_TIMEOUT_MS
+    )
     return handles.filter(isValidHandle)
   } catch (err) {
     console.error('[sitemap.xml] Failed to load collections from Shopify:', err)
@@ -79,7 +93,9 @@ async function getCollectionHandles(): Promise<string[]> {
 async function getIndexablePolicyHandles(): Promise<PolicyHandle[]> {
   try {
     const result = await withTimeout(
-      storefrontFetch<{ shop?: Record<string, { body?: string | null } | null> }>({
+      storefrontFetch<{
+        shop?: Record<string, { body?: string | null } | null>
+      }>({
         query: SHOP_POLICIES_QUERY,
         timeoutMs: SHOPIFY_TIMEOUT_MS,
         retries: 0,
@@ -97,11 +113,17 @@ async function getIndexablePolicyHandles(): Promise<PolicyHandle[]> {
   }
 }
 
-export function getUrlPriorityAndChangeFreq(path: string): { priority: string; changefreq: string } {
+export function getUrlPriorityAndChangeFreq(path: string): {
+  priority: string
+  changefreq: string
+} {
   if (path === '/') return { priority: '1.0', changefreq: 'daily' }
-  if (path.startsWith('/product/')) return { priority: '0.9', changefreq: 'daily' }
-  if (path.startsWith('/collection/') || path === '/products') return { priority: '0.8', changefreq: 'daily' }
-  if (path.startsWith('/policies/')) return { priority: '0.5', changefreq: 'monthly' }
+  if (path.startsWith('/product/'))
+    return { priority: '0.9', changefreq: 'daily' }
+  if (path.startsWith('/collection/') || path === '/products')
+    return { priority: '0.8', changefreq: 'daily' }
+  if (path.startsWith('/policies/'))
+    return { priority: '0.5', changefreq: 'monthly' }
   return { priority: '0.7', changefreq: 'weekly' }
 }
 
@@ -134,7 +156,10 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
 
   res.setHeader('Content-Type', 'application/xml; charset=utf-8')
   // Cache at the edge for an hour; serve stale while refreshing for a day.
-  res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400')
+  res.setHeader(
+    'Cache-Control',
+    'public, s-maxage=3600, stale-while-revalidate=86400'
+  )
   res.write(xml)
   res.end()
 

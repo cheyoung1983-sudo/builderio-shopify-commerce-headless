@@ -4,7 +4,14 @@ import React from 'react'
 import { useAuth } from '../../hooks/useAuth'
 import { useUserRole } from '../../hooks/useUserRole'
 import { isAdminEmail } from '../../lib/tribal/owner-allowlist'
-import { ShieldCheck, ShieldAlert, Lock, ArrowLeft, Loader2, LogOut } from 'lucide-react'
+import {
+  ShieldCheck,
+  ShieldAlert,
+  Lock,
+  ArrowLeft,
+  Loader2,
+  LogOut,
+} from 'lucide-react'
 import Link from 'next/link'
 
 interface AdminGuardProps {
@@ -44,16 +51,22 @@ export function AdminGuard({
         <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600 mx-auto mb-4">
           <Loader2 className="w-6 h-6 animate-spin" />
         </div>
-        <h3 className="text-base font-bold text-neutral-900 mb-1">Verifying Owner Clearance</h3>
+        <h3 className="text-base font-bold text-neutral-900 mb-1">
+          Verifying Owner Clearance
+        </h3>
         <p className="text-xs text-neutral-500 max-w-sm mx-auto">
-          Checking your Google / Auth0 identity and verifying owner allowlist clearance...
+          Checking your Google / Auth0 identity and verifying owner allowlist
+          clearance...
         </p>
       </div>
     )
   }
 
   const fbAuthorized = Boolean(
-    fbUser && fbUser.emailVerified === true && fbVerifiedOwner && isAdminEmail(fbUser.email)
+    fbUser &&
+      fbUser.emailVerified === true &&
+      fbVerifiedOwner &&
+      isAdminEmail(fbUser.email)
   )
   const auth0Authorized = Boolean(
     auth0User &&
@@ -63,10 +76,20 @@ export function AdminGuard({
   )
 
   const authorizedSession = auth0Authorized
-    ? { email: auth0User.email as string, provider: 'Auth0 SSO', logout: auth0Logout, role: auth0Role || 'Admin' }
+    ? {
+        email: auth0User.email as string,
+        provider: 'Auth0 SSO',
+        logout: auth0Logout,
+        role: auth0Role || 'Admin',
+      }
     : fbAuthorized
-      ? { email: fbUser?.email as string, provider: 'Google Auth', logout: fbLogout, role: fbRole || 'Owner' }
-      : null
+    ? {
+        email: fbUser?.email as string,
+        provider: 'Google Auth',
+        logout: fbLogout,
+        role: fbRole || 'Owner',
+      }
+    : null
 
   const signedInSession = auth0User
     ? {
@@ -77,14 +100,14 @@ export function AdminGuard({
         role: auth0Role,
       }
     : fbUser
-      ? {
-          email: fbUser.email || 'Unknown',
-          emailVerified: fbUser.emailVerified === true,
-          provider: 'Google Auth',
-          logout: fbLogout,
-          role: fbRole,
-        }
-      : null
+    ? {
+        email: fbUser.email || 'Unknown',
+        emailVerified: fbUser.emailVerified === true,
+        provider: 'Google Auth',
+        logout: fbLogout,
+        role: fbRole,
+      }
+    : null
 
   // 2. Unauthenticated State
   if (!signedInSession) {
@@ -101,7 +124,8 @@ export function AdminGuard({
             Sign In to Access {featureName}
           </h2>
           <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed max-w-md mx-auto">
-            This section is strictly restricted to verified owner accounts. Please sign in with your authorized personal or business account.
+            This section is strictly restricted to verified owner accounts.
+            Please sign in with your authorized personal or business account.
           </p>
         </div>
 
@@ -149,10 +173,15 @@ export function AdminGuard({
             {requiredRole} Clearance Required
           </h2>
           <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed max-w-md mx-auto">
-            Your account (<span className="font-semibold text-neutral-900 font-mono">{signedInSession.email}</span> via{' '}
-            {signedInSession.provider}
-            {!signedInSession.emailVerified ? ', unverified email' : ''}) is not authorized to access{' '}
-            <strong className="text-rose-700">{featureName}</strong>. Access requires {requiredRole} clearance.
+            Your account (
+            <span className="font-semibold text-neutral-900 font-mono">
+              {signedInSession.email}
+            </span>{' '}
+            via {signedInSession.provider}
+            {!signedInSession.emailVerified ? ', unverified email' : ''}) is not
+            authorized to access{' '}
+            <strong className="text-rose-700">{featureName}</strong>. Access
+            requires {requiredRole} clearance.
           </p>
         </div>
 
@@ -188,7 +217,9 @@ export function AdminGuard({
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-emerald-950">Owner Clearance Verified</span>
+                <span className="text-xs font-bold text-emerald-950">
+                  Owner Clearance Verified
+                </span>
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-200/70 text-emerald-900 font-bold uppercase tracking-wider">
                   Strict Allowlist
                 </span>

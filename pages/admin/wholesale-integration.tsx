@@ -10,7 +10,9 @@ export default function WholesaleIntegrationAdminPage() {
   return (
     <>
       <Head>
-        <title>Automated Wholesale Parts Integration | Display &amp; Cell Pros</title>
+        <title>
+          Automated Wholesale Parts Integration | Display &amp; Cell Pros
+        </title>
         <meta name="robots" key="robots" content="noindex, nofollow" />
         <meta
           name="description"
@@ -33,7 +35,10 @@ export default function WholesaleIntegrationAdminPage() {
         </div>
 
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
-          <AdminGuard requiredRole="Admin" featureName="Wholesale Parts Integration">
+          <AdminGuard
+            requiredRole="Admin"
+            featureName="Wholesale Parts Integration"
+          >
             <WholesaleDashboard />
           </AdminGuard>
         </main>

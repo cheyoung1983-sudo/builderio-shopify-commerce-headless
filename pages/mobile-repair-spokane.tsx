@@ -14,7 +14,12 @@ const localBusinessJsonLd = {
     addressRegion: 'WA',
     addressCountry: 'US',
   },
-  areaServed: ['Spokane, WA', 'Spokane Valley, WA', 'Liberty Lake, WA', 'Cheney, WA'],
+  areaServed: [
+    'Spokane, WA',
+    'Spokane Valley, WA',
+    'Liberty Lake, WA',
+    'Cheney, WA',
+  ],
   priceRange: '$$',
 }
 
@@ -28,7 +33,9 @@ export default function MobileRepairSpokanePage() {
       <Head>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd) }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(localBusinessJsonLd).replace(/</g, '\\u003c'),
+          }}
         />
       </Head>
       <main className="min-h-screen bg-neutral-50/50 py-12">
@@ -37,22 +44,40 @@ export default function MobileRepairSpokanePage() {
             Mobile Phone &amp; Screen Repair in Spokane, WA
           </h1>
           <p className="mt-4 text-lg text-neutral-600">
-            Display &amp; Cell Pros LLC provides transparent, technician-led device repair across Spokane, Spokane Valley, Liberty Lake, and Cheney.
+            Display &amp; Cell Pros LLC provides transparent, technician-led
+            device repair across Spokane, Spokane Valley, Liberty Lake, and
+            Cheney.
           </p>
           <div className="mt-8 grid gap-6 sm:grid-cols-2">
             <div className="rounded-lg border border-neutral-200 bg-white p-6">
-              <h2 className="text-xl font-semibold text-neutral-900">On-Site &amp; Mail-In Options</h2>
+              <h2 className="text-xl font-semibold text-neutral-900">
+                On-Site &amp; Mail-In Options
+              </h2>
               <p className="mt-2 text-sm text-neutral-600">
-                Choose mobile on-site repair in the Spokane area or prepaid USPS Ground Advantage mail-in service (\$100 coverage).
+                Choose mobile on-site repair in the Spokane area or prepaid USPS
+                Ground Advantage mail-in service (\$100 coverage).
               </p>
             </div>
             <div className="rounded-lg border border-neutral-200 bg-white p-6">
-              <h2 className="text-xl font-semibold text-neutral-900">Need Help Now?</h2>
+              <h2 className="text-xl font-semibold text-neutral-900">
+                Need Help Now?
+              </h2>
               <p className="mt-2 text-sm text-neutral-600">
-                Call or text <a href="tel:+15092553852" className="font-medium text-emerald-700 underline">(509) 255-3852</a> or{' '}
-                <Link href="/services" className="font-medium text-emerald-700 underline">
+                Call or text{' '}
+                <a
+                  href="tel:+15092553852"
+                  className="font-medium text-emerald-700 underline"
+                >
+                  (509) 255-3852
+                </a>{' '}
+                or{' '}
+                <Link
+                  href="/services"
+                  className="font-medium text-emerald-700 underline"
+                >
                   view our repair services
-                </Link>.
+                </Link>
+                .
               </p>
             </div>
           </div>

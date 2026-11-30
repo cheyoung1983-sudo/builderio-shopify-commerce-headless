@@ -4,9 +4,18 @@ const path = require('path')
 describe('Services & Discounts FAQ Education Hub', () => {
   const pagePath = path.resolve(__dirname, '../pages/services-faq.tsx')
   const faqPath = path.resolve(__dirname, '../pages/faq.tsx')
-  const tribalCalcPath = path.resolve(__dirname, '../components/services/TribalEligibilityCalculator.tsx')
-  const repairEstPath = path.resolve(__dirname, '../components/services/MailInRepairEstimator.tsx')
-  const faqAccordionPath = path.resolve(__dirname, '../components/services/ServicesFaqAccordion.tsx')
+  const tribalCalcPath = path.resolve(
+    __dirname,
+    '../components/services/TribalEligibilityCalculator.tsx'
+  )
+  const repairEstPath = path.resolve(
+    __dirname,
+    '../components/services/MailInRepairEstimator.tsx'
+  )
+  const faqAccordionPath = path.resolve(
+    __dirname,
+    '../components/services/ServicesFaqAccordion.tsx'
+  )
 
   test('all required customer education pages and components exist', () => {
     expect(fs.existsSync(pagePath)).toBe(true)
@@ -24,8 +33,12 @@ describe('Services & Discounts FAQ Education Hub', () => {
     expect(content).toContain('CDTFA Reg 1616')
     expect(content).toContain('WAC 458-20-192')
     expect(content).toContain('TPT Ruling 95-11')
-    expect(content).toContain('Scenario 1: Full Privileges (20% Off + 100% Sales Tax Exemption)')
-    expect(content).toContain('Scenario 2: Commercial Identity Privileges (20% Off Parts)')
+    expect(content).toContain(
+      'Scenario 1: Full Privileges (20% Off + 100% Sales Tax Exemption)'
+    )
+    expect(content).toContain(
+      'Scenario 2: Commercial Identity Privileges (20% Off Parts)'
+    )
   })
 
   test('MailInRepairEstimator implements 5-stage lifecycle, battery safety, and the $40 diagnostic fee policy', () => {
@@ -58,8 +71,14 @@ describe('Services & Discounts FAQ Education Hub', () => {
   })
 
   test('Navbar and Footer include links to the Services & FAQ hub', () => {
-    const navContent = fs.readFileSync(path.resolve(__dirname, '../components/common/Navbar.tsx'), 'utf8')
-    const footerContent = fs.readFileSync(path.resolve(__dirname, '../components/common/Footer.tsx'), 'utf8')
+    const navContent = fs.readFileSync(
+      path.resolve(__dirname, '../components/common/Navbar.tsx'),
+      'utf8'
+    )
+    const footerContent = fs.readFileSync(
+      path.resolve(__dirname, '../components/common/Footer.tsx'),
+      'utf8'
+    )
 
     expect(navContent).toContain('/services-faq')
     expect(footerContent).toContain('/services-faq')

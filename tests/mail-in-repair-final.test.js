@@ -2,7 +2,10 @@ const fs = require('fs')
 const path = require('path')
 
 describe('MailInRepairRequest Component Final Verification', () => {
-  const componentPath = path.resolve(__dirname, '../components/MailInRepairRequest.tsx')
+  const componentPath = path.resolve(
+    __dirname,
+    '../components/MailInRepairRequest.tsx'
+  )
 
   test('components/MailInRepairRequest.tsx exists and implements all required fields and Firestore persistence', () => {
     expect(fs.existsSync(componentPath)).toBe(true)

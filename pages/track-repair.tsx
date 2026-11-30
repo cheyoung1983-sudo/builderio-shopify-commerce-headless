@@ -26,7 +26,9 @@ interface TrackRepairPageProps {
   authEnabled: boolean
 }
 
-export const getStaticProps: GetStaticProps<TrackRepairPageProps> = async () => ({
+export const getStaticProps: GetStaticProps<
+  TrackRepairPageProps
+> = async () => ({
   props: { authEnabled: isAuth0Enabled },
 })
 
@@ -36,12 +38,18 @@ export default function TrackRepairPage({ authEnabled }: TrackRepairPageProps) {
   return (
     <>
       <Head>
-        <title>Track Repair Status | Live Smartphone &amp; Mail-In Progress | DisplayCellPros</title>
+        <title>
+          Track Repair Status | Live Smartphone &amp; Mail-In Progress |
+          DisplayCellPros
+        </title>
         <meta
           name="description"
           content="Check real-time repair progress for your smartphone or tablet. Dual-factor verified status with Repair Request ID (RMS#) and email address."
         />
-        <meta property="og:title" content="Track Repair Status | DisplayCellPros" />
+        <meta
+          property="og:title"
+          content="Track Repair Status | DisplayCellPros"
+        />
         <meta
           property="og:description"
           content="Track bench diagnostics, quality assurance testing, and outbound reverse logistics for your DisplayCellPros mail-in repair."
@@ -72,9 +80,13 @@ export default function TrackRepairPage({ authEnabled }: TrackRepairPageProps) {
               </h1>
 
               <p className="text-sm sm:text-base text-neutral-600 leading-relaxed">
-                Check real-time updates for your device in our Spokane cleanroom repair lab. Verify with your{' '}
-                <strong className="text-neutral-900">Repair Request ID (RMS#)</strong> and{' '}
-                <strong className="text-neutral-900">Contact Email</strong> to see your repair&apos;s current stage and latest update.
+                Check real-time updates for your device in our Spokane cleanroom
+                repair lab. Verify with your{' '}
+                <strong className="text-neutral-900">
+                  Repair Request ID (RMS#)
+                </strong>{' '}
+                and <strong className="text-neutral-900">Contact Email</strong>{' '}
+                to see your repair&apos;s current stage and latest update.
               </p>
 
               <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-neutral-600">
@@ -91,39 +103,42 @@ export default function TrackRepairPage({ authEnabled }: TrackRepairPageProps) {
 
             {/* Customer sign-in card: shown only once Auth0 is configured and implemented */}
             {authEnabled && (
-            <div className="bg-neutral-50/90 border border-neutral-200/90 rounded-2xl p-5 lg:max-w-md w-full space-y-4">
-              <div className="flex items-center justify-between border-b border-neutral-200/60 pb-3">
-                <div className="flex items-center gap-2 text-xs font-bold text-neutral-900 uppercase tracking-wider">
-                  <User className="w-4 h-4 text-emerald-600" />
-                  <span>Customer Authentication</span>
+              <div className="bg-neutral-50/90 border border-neutral-200/90 rounded-2xl p-5 lg:max-w-md w-full space-y-4">
+                <div className="flex items-center justify-between border-b border-neutral-200/60 pb-3">
+                  <div className="flex items-center gap-2 text-xs font-bold text-neutral-900 uppercase tracking-wider">
+                    <User className="w-4 h-4 text-emerald-600" />
+                    <span>Customer Authentication</span>
+                  </div>
+                  <span className="text-[10px] text-neutral-500 font-medium bg-white px-2 py-0.5 rounded-full border border-neutral-200">
+                    Auth0 Protected
+                  </span>
                 </div>
-                <span className="text-[10px] text-neutral-500 font-medium bg-white px-2 py-0.5 rounded-full border border-neutral-200">
-                  Auth0 Protected
-                </span>
-              </div>
 
-              {/* Profile Card & Logout */}
-              <div className="space-y-3">
-                <Profile onEmailDetected={(email) => setDetectedEmail(email)} />
-
-                <div className="flex flex-col sm:flex-row items-center gap-2 pt-1">
-                  <LoginButton
-                    returnTo="/track-repair"
-                    className="w-full sm:w-auto flex-1 text-center"
-                  >
-                    Sign In with Auth0
-                  </LoginButton>
-                  <LogoutButton
-                    returnTo="/track-repair"
-                    className="w-full sm:w-auto"
+                {/* Profile Card & Logout */}
+                <div className="space-y-3">
+                  <Profile
+                    onEmailDetected={(email) => setDetectedEmail(email)}
                   />
-                </div>
-              </div>
 
-              <p className="text-[11px] text-neutral-500 text-center sm:text-left leading-tight">
-                Signing in with Auth0 automatically syncs your email address to the repair verification form.
-              </p>
-            </div>
+                  <div className="flex flex-col sm:flex-row items-center gap-2 pt-1">
+                    <LoginButton
+                      returnTo="/track-repair"
+                      className="w-full sm:w-auto flex-1 text-center"
+                    >
+                      Sign In with Auth0
+                    </LoginButton>
+                    <LogoutButton
+                      returnTo="/track-repair"
+                      className="w-full sm:w-auto"
+                    />
+                  </div>
+                </div>
+
+                <p className="text-[11px] text-neutral-500 text-center sm:text-left leading-tight">
+                  Signing in with Auth0 automatically syncs your email address
+                  to the repair verification form.
+                </p>
+              </div>
             )}
           </div>
         </header>
@@ -140,10 +155,13 @@ export default function TrackRepairPage({ authEnabled }: TrackRepairPageProps) {
                 Need Assistance with Your Device?
               </span>
               <h3 className="text-xl font-bold text-white">
-                Have questions regarding your repair estimate or diagnostic results?
+                Have questions regarding your repair estimate or diagnostic
+                results?
               </h3>
               <p className="text-xs sm:text-sm text-emerald-100/90 leading-relaxed">
-                Our Spokane repair specialists are available Monday–Saturday. Call us directly or submit a new mail-in repair request ($40 diagnostic fee, credited toward an approved repair).
+                Our Spokane repair specialists are available Monday–Saturday.
+                Call us directly or submit a new mail-in repair request ($40
+                diagnostic fee, credited toward an approved repair).
               </p>
             </div>
 

@@ -5,8 +5,12 @@ const crypto = require('node:crypto')
 
 function runWebhookScript(testFnBody, extraEnv = {}) {
   const repoRoot = path.resolve(__dirname, '..')
-  const webhookHandlerUrl = pathToFileURL(path.join(repoRoot, 'pages/api/webhooks/shopify.ts')).href
-  const reconciliationUrl = pathToFileURL(path.join(repoRoot, 'lib/tribal/order-reconciler.ts')).href
+  const webhookHandlerUrl = pathToFileURL(
+    path.join(repoRoot, 'pages/api/webhooks/shopify.ts')
+  ).href
+  const reconciliationUrl = pathToFileURL(
+    path.join(repoRoot, 'lib/tribal/order-reconciler.ts')
+  ).href
 
   const script = `
     const webhookModule = await import(${JSON.stringify(webhookHandlerUrl)})
@@ -15,23 +19,27 @@ function runWebhookScript(testFnBody, extraEnv = {}) {
     ${testFnBody}
   `
 
-  const output = execFileSync(process.execPath, ['--experimental-strip-types', '-e', script], {
-    cwd: repoRoot,
-    encoding: 'utf8',
-    env: {
-      ...process.env,
-      NODE_ENV: 'test',
-      // Never let tests reach a real store: blank out Admin credentials.
-      SHOPIFY_STORE_DOMAIN: '',
-      NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN: '',
-      TRIBAL_TAX_EXEMPT_ENABLED: 'true',
-      SHOPIFY_CLIENT_ID: '',
-      SHOPIFY_CLIENT_SECRET: '',
-      SHOPIFY_ADMIN_ACCESS_TOKEN: '',
-      SHOPIFY_WEBHOOK_SECRET: 'test_webhook_secret_key_123',
-      ...extraEnv,
-    },
-  })
+  const output = execFileSync(
+    process.execPath,
+    ['--experimental-strip-types', '-e', script],
+    {
+      cwd: repoRoot,
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        NODE_ENV: 'test',
+        // Never let tests reach a real store: blank out Admin credentials.
+        SHOPIFY_STORE_DOMAIN: '',
+        NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN: '',
+        TRIBAL_TAX_EXEMPT_ENABLED: 'true',
+        SHOPIFY_CLIENT_ID: '',
+        SHOPIFY_CLIENT_SECRET: '',
+        SHOPIFY_ADMIN_ACCESS_TOKEN: '',
+        SHOPIFY_WEBHOOK_SECRET: 'test_webhook_secret_key_123',
+        ...extraEnv,
+      },
+    }
+  )
 
   return JSON.parse(output.trim())
 }
@@ -40,7 +48,10 @@ describe('Shopify Order Webhooks & Real-Time Tax/Discount Reconciler', () => {
   const SECRET = 'test_webhook_secret_key_123'
 
   function computeHmac(bodyStr, secret = SECRET) {
-    return crypto.createHmac('sha256', secret).update(bodyStr, 'utf8').digest('base64')
+    return crypto
+      .createHmac('sha256', secret)
+      .update(bodyStr, 'utf8')
+      .digest('base64')
   }
 
   test('HMAC Validation: Verifies valid HMAC and rejects invalid or forged signatures', () => {
@@ -51,8 +62,12 @@ describe('Shopify Order Webhooks & Real-Time Tax/Discount Reconciler', () => {
     const result = runWebhookScript(`
       const { verifyShopifyWebhookHmac } = reconcilerModule
 
-      const isValid = verifyShopifyWebhookHmac(${JSON.stringify(payload)}, ${JSON.stringify(validHmac)}, ${JSON.stringify(SECRET)})
-      const isForgedValid = verifyShopifyWebhookHmac(${JSON.stringify(payload)}, ${JSON.stringify(forgedHmac)}, ${JSON.stringify(SECRET)})
+      const isValid = verifyShopifyWebhookHmac(${JSON.stringify(
+        payload
+      )}, ${JSON.stringify(validHmac)}, ${JSON.stringify(SECRET)})
+      const isForgedValid = verifyShopifyWebhookHmac(${JSON.stringify(
+        payload
+      )}, ${JSON.stringify(forgedHmac)}, ${JSON.stringify(SECRET)})
 
       console.log(JSON.stringify({ isValid, isForgedValid }))
     `)
@@ -84,7 +99,12 @@ describe('Shopify Order Webhooks & Real-Time Tax/Discount Reconciler', () => {
         country: 'United States',
       },
       line_items: [
-        { id: 1, title: 'iPhone 15 Pro OLED Screen Replacement', price: '250.00', quantity: 1 },
+        {
+          id: 1,
+          title: 'iPhone 15 Pro OLED Screen Replacement',
+          price: '250.00',
+          quantity: 1,
+        },
       ],
       total_tax: '0.00',
       total_price: '250.00',
@@ -93,7 +113,9 @@ describe('Shopify Order Webhooks & Real-Time Tax/Discount Reconciler', () => {
     const result = runWebhookScript(`
       const { reconcileOrderTaxAndDiscounts } = reconcilerModule
 
-      const reconciliation = await reconcileOrderTaxAndDiscounts(${JSON.stringify(orderPayload)}, 'orders/updated')
+      const reconciliation = await reconcileOrderTaxAndDiscounts(${JSON.stringify(
+        orderPayload
+      )}, 'orders/updated')
       console.log(JSON.stringify(reconciliation))
     `)
 
@@ -129,7 +151,12 @@ describe('Shopify Order Webhooks & Real-Time Tax/Discount Reconciler', () => {
         country: 'United States',
       },
       line_items: [
-        { id: 1, title: 'iPad Air Screen Assembly', price: '200.00', quantity: 1 },
+        {
+          id: 1,
+          title: 'iPad Air Screen Assembly',
+          price: '200.00',
+          quantity: 1,
+        },
       ],
       total_tax: '17.00', // Standard 8.5% CA sales tax charged incorrectly
       total_price: '217.00',
@@ -138,7 +165,9 @@ describe('Shopify Order Webhooks & Real-Time Tax/Discount Reconciler', () => {
     const result = runWebhookScript(`
       const { reconcileOrderTaxAndDiscounts } = reconcilerModule
 
-      const reconciliation = await reconcileOrderTaxAndDiscounts(${JSON.stringify(orderPayload)}, 'orders/updated')
+      const reconciliation = await reconcileOrderTaxAndDiscounts(${JSON.stringify(
+        orderPayload
+      )}, 'orders/updated')
       console.log(JSON.stringify(reconciliation))
     `)
 
@@ -175,7 +204,12 @@ describe('Shopify Order Webhooks & Real-Time Tax/Discount Reconciler', () => {
         country: 'United States',
       },
       line_items: [
-        { id: 1, title: 'Galaxy S24 Ultra Glass Display', price: '300.00', quantity: 1 },
+        {
+          id: 1,
+          title: 'Galaxy S24 Ultra Glass Display',
+          price: '300.00',
+          quantity: 1,
+        },
       ],
       discount_applications: [], // No discount applied yet
       total_tax: '0.00',
@@ -185,7 +219,9 @@ describe('Shopify Order Webhooks & Real-Time Tax/Discount Reconciler', () => {
     const result = runWebhookScript(`
       const { reconcileOrderTaxAndDiscounts } = reconcilerModule
 
-      const reconciliation = await reconcileOrderTaxAndDiscounts(${JSON.stringify(orderPayload)}, 'orders/create')
+      const reconciliation = await reconcileOrderTaxAndDiscounts(${JSON.stringify(
+        orderPayload
+      )}, 'orders/create')
       console.log(JSON.stringify(reconciliation))
     `)
 
@@ -216,7 +252,9 @@ describe('Shopify Order Webhooks & Real-Time Tax/Discount Reconciler', () => {
         province: 'CA',
         zip: '95546',
       },
-      line_items: [{ id: 1, title: 'Screen Part', price: '100.00', quantity: 1 }],
+      line_items: [
+        { id: 1, title: 'Screen Part', price: '100.00', quantity: 1 },
+      ],
       total_tax: '0.00',
       total_price: '100.00',
     }
@@ -224,7 +262,9 @@ describe('Shopify Order Webhooks & Real-Time Tax/Discount Reconciler', () => {
     const result = runWebhookScript(`
       const { reconcileOrderTaxAndDiscounts } = reconcilerModule
 
-      const reconciliation = await reconcileOrderTaxAndDiscounts(${JSON.stringify(orderPayload)}, 'orders/cancelled')
+      const reconciliation = await reconcileOrderTaxAndDiscounts(${JSON.stringify(
+        orderPayload
+      )}, 'orders/cancelled')
       console.log(JSON.stringify(reconciliation))
     `)
 
@@ -249,7 +289,9 @@ describe('Shopify Order Webhooks & Real-Time Tax/Discount Reconciler', () => {
         province: 'CA',
         zip: '95546',
       },
-      line_items: [{ id: 1, title: 'Test Screen', price: '100.00', quantity: 1 }],
+      line_items: [
+        { id: 1, title: 'Test Screen', price: '100.00', quantity: 1 },
+      ],
       total_tax: '0.00',
       total_price: '100.00',
     }
@@ -332,7 +374,9 @@ describe('Shopify Order Webhooks & Real-Time Tax/Discount Reconciler', () => {
 
       // Test 4: Raw request stream (bodyParser disabled, real Next.js behaviour) => 200
       const { Readable } = await import('node:stream')
-      const streamReq = Readable.from([Buffer.from(${JSON.stringify(payloadStr)}, 'utf8')])
+      const streamReq = Readable.from([Buffer.from(${JSON.stringify(
+        payloadStr
+      )}, 'utf8')])
       streamReq.method = 'POST'
       streamReq.headers = {
         'x-shopify-topic': 'orders/updated',
@@ -375,7 +419,9 @@ describe('Shopify Order Webhooks & Real-Time Tax/Discount Reconciler', () => {
       const origWarn = console.warn
       console.error = () => {}
       console.warn = () => {}
-      await handler({ method: 'POST', headers: { 'x-shopify-hmac-sha256': 'anything' }, body: ${JSON.stringify(payloadStr)} }, res)
+      await handler({ method: 'POST', headers: { 'x-shopify-hmac-sha256': 'anything' }, body: ${JSON.stringify(
+        payloadStr
+      )} }, res)
       console.error = origError
       console.warn = origWarn
       console.log(JSON.stringify({ status: res.statusCode }))
@@ -391,16 +437,27 @@ describe('Shopify Order Webhooks & Real-Time Tax/Discount Reconciler', () => {
     const withClientSecret = runWebhookScript(
       `
       const { verifyShopifyWebhookHmac } = reconcilerModule
-      console.log(JSON.stringify({ ok: verifyShopifyWebhookHmac(${JSON.stringify(payload)}, ${JSON.stringify(clientSecretHmac)}) }))
+      console.log(JSON.stringify({ ok: verifyShopifyWebhookHmac(${JSON.stringify(
+        payload
+      )}, ${JSON.stringify(clientSecretHmac)}) }))
     `,
-      { SHOPIFY_WEBHOOK_SECRET: '', SHOPIFY_CLIENT_SECRET: 'app_client_secret_xyz' }
+      {
+        SHOPIFY_WEBHOOK_SECRET: '',
+        SHOPIFY_CLIENT_SECRET: 'app_client_secret_xyz',
+      }
     )
     const noSecret = runWebhookScript(
       `
       const { verifyShopifyWebhookHmac } = reconcilerModule
-      console.log(JSON.stringify({ ok: verifyShopifyWebhookHmac(${JSON.stringify(payload)}, ${JSON.stringify(clientSecretHmac)}) }))
+      console.log(JSON.stringify({ ok: verifyShopifyWebhookHmac(${JSON.stringify(
+        payload
+      )}, ${JSON.stringify(clientSecretHmac)}) }))
     `,
-      { SHOPIFY_WEBHOOK_SECRET: '', SHOPIFY_CLIENT_SECRET: '', NODE_ENV: 'test' }
+      {
+        SHOPIFY_WEBHOOK_SECRET: '',
+        SHOPIFY_CLIENT_SECRET: '',
+        NODE_ENV: 'test',
+      }
     )
     expect(withClientSecret.ok).toBe(true)
     expect(noSecret.ok).toBe(false)

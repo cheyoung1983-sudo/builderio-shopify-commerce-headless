@@ -12,15 +12,31 @@ function sanitizeAttributes(attributes: any) {
   const sanitized = { ...attributes }
   // Remove PII
   const piiFields = [
-    'name-first', 'name-last', 'name-middle', 'birthdate',
-    'ssn', 'social-security-number', 'individual-id-number', 'tax-id',
-    'phone-number', 'email-address', 'address-street-1', 'address-street-2'
+    'name-first',
+    'name-last',
+    'name-middle',
+    'birthdate',
+    'ssn',
+    'social-security-number',
+    'individual-id-number',
+    'tax-id',
+    'phone-number',
+    'email-address',
+    'address-street-1',
+    'address-street-2',
   ]
-  piiFields.forEach(field => delete sanitized[field])
+  piiFields.forEach((field) => delete sanitized[field])
 
   // Remove Device/IP Metadata
-  const metadataFields = ['ip-address', 'user-agent', 'browser-info', 'device-info', 'geolocation-lat', 'geolocation-lng']
-  metadataFields.forEach(field => delete sanitized[field])
+  const metadataFields = [
+    'ip-address',
+    'user-agent',
+    'browser-info',
+    'device-info',
+    'geolocation-lat',
+    'geolocation-lng',
+  ]
+  metadataFields.forEach((field) => delete sanitized[field])
 
   return sanitized
 }
@@ -39,11 +55,14 @@ function sanitizeEvent(event: any) {
       // Strip raw payload details
     },
     // Keep reference to the object the event is about
-    relatedId: event.attributes?.payload?.data?.id
+    relatedId: event.attributes?.payload?.data?.id,
   }
 }
 
-export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+export default async function handler(
+  req: NextApiRequest,
+  res: NextApiResponse
+) {
   res.setHeader('Cache-Control', 'no-store')
   const isAllowed = await rateLimit(req, res, 30, 60000)
   if (!isAllowed) {
@@ -55,7 +74,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 
   if (!(await isAdminSession(req))) {
-    return res.status(403).json({ success: false, error: 'Forbidden: verified owner access required.' })
+    return res
+      .status(403)
+      .json({
+        success: false,
+        error: 'Forbidden: verified owner access required.',
+      })
   }
 
   const { inquiryId, before, after } = req.query
@@ -64,7 +88,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const pageSize = 10
     const queryParams = new URLSearchParams({
       'page[size]': pageSize.toString(),
-      'sort': '-created-at'
+      sort: '-created-at',
     })
 
     if (before) queryParams.append('page[before]', before as string)
@@ -88,23 +112,32 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     // If Persona API is not configured or fails, we still want to return a stable response structure
     if (!inquiriesRes.ok || !eventsRes.ok) {
-      const errorText = !inquiriesRes.ok ? await inquiriesRes.text() : await eventsRes.text()
+      const errorText = !inquiriesRes.ok
+        ? await inquiriesRes.text()
+        : await eventsRes.text()
       logger.warn('[Persona API Warning]:', errorText)
 
       // Fallback/Mock for sandbox or missing keys
       return res.status(200).json({
         success: true,
         logs: [
-          { id: 'mock_1', name: 'inquiry.created', createdAt: new Date().toISOString(), details: 'System Placeholder: Persona API not configured' },
+          {
+            id: 'mock_1',
+            name: 'inquiry.created',
+            createdAt: new Date().toISOString(),
+            details: 'System Placeholder: Persona API not configured',
+          },
         ],
-        pagination: { next: null, prev: null }
+        pagination: { next: null, prev: null },
       })
     }
 
     const inquiriesJson = await inquiriesRes.json()
     const eventsJson = await eventsRes.json()
 
-    const rawInquiries = Array.isArray(inquiriesJson.data) ? inquiriesJson.data : [inquiriesJson.data].filter(Boolean)
+    const rawInquiries = Array.isArray(inquiriesJson.data)
+      ? inquiriesJson.data
+      : [inquiriesJson.data].filter(Boolean)
     const rawEvents = eventsJson.data || []
 
     const sanitizedInquiries = rawInquiries.map((i: any) => ({
@@ -112,26 +145,28 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       name: `inquiry.${i.attributes.status}`,
       createdAt: i.attributes['created-at'],
       details: `Inquiry status changed to ${i.attributes.status}`,
-      attributes: sanitizeAttributes(i.attributes)
+      attributes: sanitizeAttributes(i.attributes),
     }))
 
     const sanitizedEvents = rawEvents.map((e: any) => {
       const sanitized = sanitizeEvent(e)
       const name = sanitized.attributes?.name || 'unknown_event'
-      const createdAt = sanitized.attributes?.['created-at'] || new Date().toISOString()
+      const createdAt =
+        sanitized.attributes?.['created-at'] || new Date().toISOString()
 
       return {
         id: sanitized.id,
         name,
         createdAt,
         details: `Event: ${name}`,
-        relatedId: sanitized.relatedId
+        relatedId: sanitized.relatedId,
       }
     })
 
     // Merge and sort
     const logs = [...sanitizedInquiries, ...sanitizedEvents].sort(
-      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      (a, b) =>
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
     )
 
     // Pagination info from Persona usually comes in links or meta
@@ -139,7 +174,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     // We'll prioritize the events pagination as it's the more high-volume audit source.
     const pagination = {
       next: eventsJson.meta?.['next-cursor'] || null,
-      prev: eventsJson.meta?.['prev-cursor'] || null
+      prev: eventsJson.meta?.['prev-cursor'] || null,
     }
 
     return res.status(200).json({ success: true, logs, pagination })

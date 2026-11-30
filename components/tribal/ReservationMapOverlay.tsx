@@ -1,8 +1,20 @@
 'use client'
 
 import React, { useState } from 'react'
-import { ComposableMap, Geographies, Geography, Marker } from 'react-simple-maps'
-import { MapPin, ShieldCheck, ShieldAlert, CheckCircle2, Info, Layers } from 'lucide-react'
+import {
+  ComposableMap,
+  Geographies,
+  Geography,
+  Marker,
+} from 'react-simple-maps'
+import {
+  MapPin,
+  ShieldCheck,
+  ShieldAlert,
+  CheckCircle2,
+  Info,
+  Layers,
+} from 'lucide-react'
 
 // US TopoJSON or simplified GeoJSON projection URL for states / regions
 const GEO_URL = 'https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json'
@@ -20,12 +32,20 @@ interface ReservationMapOverlayProps {
 }
 
 export function ReservationMapOverlay({
-  userAddress = { state: 'CA', city: 'Hoopa', zip: '95546', lat: 41.055, lng: -123.677 },
+  userAddress = {
+    state: 'CA',
+    city: 'Hoopa',
+    zip: '95546',
+    lat: 41.055,
+    lng: -123.677,
+  },
   reservationName = 'Hoopa Valley Indian Reservation',
   isOnReservation = true,
 }: ReservationMapOverlayProps) {
   const [zoom, setZoom] = useState(1)
-  const [selectedRegion, setSelectedRegion] = useState<string | null>(reservationName)
+  const [selectedRegion, setSelectedRegion] = useState<string | null>(
+    reservationName
+  )
 
   return (
     <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-6">
@@ -37,14 +57,18 @@ export function ReservationMapOverlay({
               AIANA Reservation Boundary GIS Overlay
             </span>
             <span className="text-xs font-mono bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-bold">
-              {isOnReservation ? 'ON-RESERVATION (TAX EXEMPT)' : 'OFF-RESERVATION (COMMERCIAL DISCOUNT)'}
+              {isOnReservation
+                ? 'ON-RESERVATION (TAX EXEMPT)'
+                : 'OFF-RESERVATION (COMMERCIAL DISCOUNT)'}
             </span>
           </div>
           <h2 className="text-lg font-bold text-slate-900">
             Sovereign Trust Land & Delivery Zone Verification Map
           </h2>
           <p className="text-xs text-slate-600 mt-0.5">
-            Real-time geospatial boundary mapping verifying whether the delivery address resides within federally recognized American Indian and Alaska Native Area (AIANA) jurisdiction.
+            Real-time geospatial boundary mapping verifying whether the delivery
+            address resides within federally recognized American Indian and
+            Alaska Native Area (AIANA) jurisdiction.
           </p>
         </div>
 
@@ -67,14 +91,17 @@ export function ReservationMapOverlay({
             {reservationName}
           </div>
           <p className="text-[11px] text-slate-300">
-            Geospatial coordinates validated against U.S. Census Bureau AIANA boundary shapefiles for CDTFA-146-RES / WAC 458-20-192 compliance.
+            Geospatial coordinates validated against U.S. Census Bureau AIANA
+            boundary shapefiles for CDTFA-146-RES / WAC 458-20-192 compliance.
           </p>
           <div className="flex items-center gap-2 pt-1 border-t border-slate-700 text-[10px]">
             <span className="flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-emerald-500"></span> Trust Land
+              <span className="w-2 h-2 rounded-full bg-emerald-500"></span>{' '}
+              Trust Land
             </span>
             <span className="flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-sky-400"></span> Shipping Target
+              <span className="w-2 h-2 rounded-full bg-sky-400"></span> Shipping
+              Target
             </span>
           </div>
         </div>
@@ -102,11 +129,21 @@ export function ReservationMapOverlay({
           {/* Marker for User Shipping Address / Reservation centroid */}
           <Marker coordinates={[-123.677, 41.055]}>
             <circle r={8} fill="#10b981" stroke="#ffffff" strokeWidth={2} />
-            <circle r={16} fill="#10b981" opacity={0.3} className="animate-ping" />
+            <circle
+              r={16}
+              fill="#10b981"
+              opacity={0.3}
+              className="animate-ping"
+            />
             <text
               textAnchor="middle"
               y={-14}
-              style={{ fontFamily: 'system-ui', fontSize: '10px', fill: '#ffffff', fontWeight: 'bold' }}
+              style={{
+                fontFamily: 'system-ui',
+                fontSize: '10px',
+                fill: '#ffffff',
+                fontWeight: 'bold',
+              }}
             >
               {reservationName}
             </text>

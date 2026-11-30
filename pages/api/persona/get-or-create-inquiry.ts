@@ -6,7 +6,10 @@ import {
   createPersonaInquiry,
 } from '../../../services/persona'
 
-export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+export default async function handler(
+  req: NextApiRequest,
+  res: NextApiResponse
+) {
   if (req.method !== 'POST') {
     return res.status(405).json({ success: false, error: 'Method not allowed' })
   }
@@ -14,7 +17,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   try {
     const { referenceId, fields, templateId } = req.body || {}
     const refId = referenceId || `usr_${Date.now()}`
-    const envId = process.env.NEXT_PUBLIC_PERSONA_ENVIRONMENT_ID || process.env.PERSONA_ENVIRONMENT_ID || 'env_sandbox'
+    const envId =
+      process.env.NEXT_PUBLIC_PERSONA_ENVIRONMENT_ID ||
+      process.env.PERSONA_ENVIRONMENT_ID ||
+      'env_sandbox'
 
     // If no Persona API key configured, return sandbox mock structure
     if (!PERSONA_API_KEY) {
@@ -62,7 +68,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     // 2. Pre-create new inquiry securely on the backend
     const newInquiry = await createPersonaInquiry({
       referenceId: refId,
-      inquiryTemplateId: templateId || process.env.PERSONA_INQUIRY_TEMPLATE_ID || 'itmpl_tribal_id',
+      inquiryTemplateId:
+        templateId ||
+        process.env.PERSONA_INQUIRY_TEMPLATE_ID ||
+        'itmpl_tribal_id',
       fields,
     })
 

@@ -17,10 +17,16 @@ import {
 } from 'lucide-react'
 import { DigitalSignaturePad } from './DigitalSignaturePad'
 import { KNOWN_TRIBAL_NATIONS } from '../../lib/tribal/geofencing'
-import { getRequiredCertificateType, getCertificateStatutoryNotice } from '../../lib/tribal/certificates'
+import {
+  getRequiredCertificateType,
+  getCertificateStatutoryNotice,
+} from '../../lib/tribal/certificates'
 import { TribalIdQrScannerModal } from './TribalIdQrScannerModal'
 import type { ScannedTribalIdData } from '../../lib/tribal/qr-scanner'
-import { CONSENT_CHECKBOX_LABEL, CONSENT_TEXT_VERSION } from '../../lib/tribal/consent'
+import {
+  CONSENT_CHECKBOX_LABEL,
+  CONSENT_TEXT_VERSION,
+} from '../../lib/tribal/consent'
 import { PersonaEmbeddedFlow } from '../persona/PersonaEmbeddedFlow'
 
 export interface TribalVerificationModalProps {
@@ -47,7 +53,9 @@ export function TribalVerificationModal({
   customerId = 'guest',
   customerEmail = '',
 }: TribalVerificationModalProps) {
-  const [step, setStep] = useState<'form' | 'certificate' | 'pending' | 'persona'>('form')
+  const [step, setStep] = useState<
+    'form' | 'certificate' | 'pending' | 'persona'
+  >('form')
   const [consent, setConsent] = useState(false)
   const [pendingMessage, setPendingMessage] = useState('')
   const [loading, setLoading] = useState(false)
@@ -55,28 +63,52 @@ export function TribalVerificationModal({
   const [isInternalScannerOpen, setIsInternalScannerOpen] = useState(false)
 
   // Form fields
-  const [firstName, setFirstName] = useState(initialEnrollmentData?.firstName || '')
-  const [lastName, setLastName] = useState(initialEnrollmentData?.lastName || '')
-  const [birthDate, setBirthDate] = useState(initialEnrollmentData?.birthDate || '')
-  const [tribalNation, setTribalNation] = useState(initialEnrollmentData?.tribalNation || '')
+  const [firstName, setFirstName] = useState(
+    initialEnrollmentData?.firstName || ''
+  )
+  const [lastName, setLastName] = useState(
+    initialEnrollmentData?.lastName || ''
+  )
+  const [birthDate, setBirthDate] = useState(
+    initialEnrollmentData?.birthDate || ''
+  )
+  const [tribalNation, setTribalNation] = useState(
+    initialEnrollmentData?.tribalNation || ''
+  )
   const [customNation, setCustomNation] = useState('')
-  const [tribalEnrollmentId, setTribalEnrollmentId] = useState(initialEnrollmentData?.enrollmentId || '')
+  const [tribalEnrollmentId, setTribalEnrollmentId] = useState(
+    initialEnrollmentData?.enrollmentId || ''
+  )
 
   // Address & Geofence
-  const [address1, setAddress1] = useState(initialEnrollmentData?.address1 || initialAddress?.address1 || '')
-  const [city, setCity] = useState(initialEnrollmentData?.city || initialAddress?.city || '')
-  const [state, setState] = useState(initialEnrollmentData?.state || initialAddress?.province || 'CA')
-  const [zip, setZip] = useState(initialEnrollmentData?.zip || initialAddress?.zip || '')
+  const [address1, setAddress1] = useState(
+    initialEnrollmentData?.address1 || initialAddress?.address1 || ''
+  )
+  const [city, setCity] = useState(
+    initialEnrollmentData?.city || initialAddress?.city || ''
+  )
+  const [state, setState] = useState(
+    initialEnrollmentData?.state || initialAddress?.province || 'CA'
+  )
+  const [zip, setZip] = useState(
+    initialEnrollmentData?.zip || initialAddress?.zip || ''
+  )
   const [geofenceResult, setGeofenceResult] = useState<any>(null)
   const [checkingGeofence, setCheckingGeofence] = useState(false)
 
   // Certificate signing
   const [signatureData, setSignatureData] = useState<string | null>(null)
-  const [carrierMethod, setCarrierMethod] = useState<'COMMON_CARRIER' | 'SELLER_DELIVERY' | 'FOB_RESERVATION'>('COMMON_CARRIER')
+  const [carrierMethod, setCarrierMethod] = useState<
+    'COMMON_CARRIER' | 'SELLER_DELIVERY' | 'FOB_RESERVATION'
+  >('COMMON_CARRIER')
 
   // Check geofence on demand or blur
   const handleCheckGeofence = useCallback(
-    async (overrideZip?: string, overrideState?: string, overrideAddress?: string) => {
+    async (
+      overrideZip?: string,
+      overrideState?: string,
+      overrideAddress?: string
+    ) => {
       const checkZip = overrideZip || zip
       const checkState = overrideState || state
       const checkAddress = overrideAddress || address1
@@ -115,13 +147,19 @@ export function TribalVerificationModal({
     const timer = setTimeout(() => {
       if (!isMounted) return
 
-      if (initialEnrollmentData.firstName) setFirstName(initialEnrollmentData.firstName)
-      if (initialEnrollmentData.lastName) setLastName(initialEnrollmentData.lastName)
-      if (initialEnrollmentData.birthDate) setBirthDate(initialEnrollmentData.birthDate)
-      if (initialEnrollmentData.enrollmentId) setTribalEnrollmentId(initialEnrollmentData.enrollmentId)
+      if (initialEnrollmentData.firstName)
+        setFirstName(initialEnrollmentData.firstName)
+      if (initialEnrollmentData.lastName)
+        setLastName(initialEnrollmentData.lastName)
+      if (initialEnrollmentData.birthDate)
+        setBirthDate(initialEnrollmentData.birthDate)
+      if (initialEnrollmentData.enrollmentId)
+        setTribalEnrollmentId(initialEnrollmentData.enrollmentId)
       if (initialEnrollmentData.tribalNation) {
         const matchingNation = KNOWN_TRIBAL_NATIONS.find(
-          (n) => n.name.toLowerCase() === initialEnrollmentData.tribalNation?.toLowerCase()
+          (n) =>
+            n.name.toLowerCase() ===
+            initialEnrollmentData.tribalNation?.toLowerCase()
         )
         if (matchingNation) {
           setTribalNation(matchingNation.name)
@@ -130,7 +168,8 @@ export function TribalVerificationModal({
           setCustomNation(initialEnrollmentData.tribalNation)
         }
       }
-      if (initialEnrollmentData.address1) setAddress1(initialEnrollmentData.address1)
+      if (initialEnrollmentData.address1)
+        setAddress1(initialEnrollmentData.address1)
       if (initialEnrollmentData.city) setCity(initialEnrollmentData.city)
       if (initialEnrollmentData.state) setState(initialEnrollmentData.state)
       if (initialEnrollmentData.zip) {
@@ -231,23 +270,31 @@ export function TribalVerificationModal({
         if (
           target &&
           target.protocol === 'https:' &&
-          (target.hostname === 'verify.stripe.com' || target.hostname.endsWith('withpersona.com'))
+          (target.hostname === 'verify.stripe.com' ||
+            target.hostname.endsWith('withpersona.com'))
         ) {
           window.location.assign(target.toString())
           return
         }
-        setError('Verification could not be started. Please try manual review instead.')
+        setError(
+          'Verification could not be started. Please try manual review instead.'
+        )
         setLoading(false)
         return
       }
 
       if (res.ok && data.pendingReview) {
-        setPendingMessage(data.message || 'Your request was submitted for review and we will email you.')
+        setPendingMessage(
+          data.message ||
+            'Your request was submitted for review and we will email you.'
+        )
         setStep('pending')
         return
       }
 
-      setError(data.message || data.error || 'Verification could not be submitted.')
+      setError(
+        data.message || data.error || 'Verification could not be submitted.'
+      )
       setLoading(false)
       return
     } catch (err: any) {
@@ -267,7 +314,9 @@ export function TribalVerificationModal({
               <ShieldCheck className="w-6 h-6" />
             </div>
             <div>
-              <h3 className="font-bold text-lg text-white">Tribal Member Verification</h3>
+              <h3 className="font-bold text-lg text-white">
+                Tribal Member Verification
+              </h3>
               <p className="text-xs text-indigo-200">
                 DisplayCellPros Dual-Track Discount & Tax Exemption
               </p>
@@ -297,7 +346,8 @@ export function TribalVerificationModal({
               2
             </span>
             <span className="text-emerald-950 font-medium">
-              <strong>Track 2:</strong> Tax Exemption (On-Reservation Deliveries)
+              <strong>Track 2:</strong> Tax Exemption (On-Reservation
+              Deliveries)
             </span>
           </div>
         </div>
@@ -384,7 +434,9 @@ export function TribalVerificationModal({
                         {n.name} ({n.state})
                       </option>
                     ))}
-                    <option value="other">Other Federally Recognized Tribe</option>
+                    <option value="other">
+                      Other Federally Recognized Tribe
+                    </option>
                   </select>
                 </div>
                 <div>
@@ -398,7 +450,10 @@ export function TribalVerificationModal({
                     placeholder="e.g. NAV-98421 or 12345"
                     className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none"
                   />
-                  <p className="text-[11px] text-slate-500 mt-1">Only used if you choose manual review. We keep just the last 4 characters.</p>
+                  <p className="text-[11px] text-slate-500 mt-1">
+                    Only used if you choose manual review. We keep just the last
+                    4 characters.
+                  </p>
                 </div>
               </div>
 
@@ -496,7 +551,8 @@ export function TribalVerificationModal({
                       <p className="font-semibold">{geofenceResult.message}</p>
                       {geofenceResult.onReservation && (
                         <p className="text-[11px] text-emerald-700 mt-0.5">
-                          Requires digital certificate signature ({requiredFormType}) on next step.
+                          Requires digital certificate signature (
+                          {requiredFormType}) on next step.
                         </p>
                       )}
                     </div>
@@ -506,13 +562,21 @@ export function TribalVerificationModal({
 
               <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2 text-[11px] text-slate-600 leading-relaxed">
                 <p>
-                  <strong>How ID verification works.</strong> If online verification is available, you will continue on Stripe&apos;s secure page to
-                  photograph a government-issued ID (driver&apos;s license, ID card or passport; Stripe has no separate tribal ID type, so a tribal
-                  photo ID is submitted as a generic ID card) and take a live selfie, which Stripe compares to the photo on the ID. Stripe processes
-                  these images, which may include biometric data. We do not receive or store your ID images or ID numbers; we keep your first name,
-                  last initial, tribe, the Stripe session reference and your consent record. A member of our team reviews every request and decides
-                  manually; you are not verified until you hear from us. After we decide, we ask Stripe to delete the ID data. You may instead
-                  choose manual review and contact us. Wording pending legal review.
+                  <strong>How ID verification works.</strong> If online
+                  verification is available, you will continue on Stripe&apos;s
+                  secure page to photograph a government-issued ID
+                  (driver&apos;s license, ID card or passport; Stripe has no
+                  separate tribal ID type, so a tribal photo ID is submitted as
+                  a generic ID card) and take a live selfie, which Stripe
+                  compares to the photo on the ID. Stripe processes these
+                  images, which may include biometric data. We do not receive or
+                  store your ID images or ID numbers; we keep your first name,
+                  last initial, tribe, the Stripe session reference and your
+                  consent record. A member of our team reviews every request and
+                  decides manually; you are not verified until you hear from us.
+                  After we decide, we ask Stripe to delete the ID data. You may
+                  instead choose manual review and contact us. Wording pending
+                  legal review.
                 </p>
                 <label className="flex items-start gap-2 text-xs font-medium text-slate-800 cursor-pointer">
                   <input
@@ -522,7 +586,9 @@ export function TribalVerificationModal({
                     className="mt-0.5"
                     aria-describedby="tribal-consent-notice"
                   />
-                  <span id="tribal-consent-notice">{CONSENT_CHECKBOX_LABEL}</span>
+                  <span id="tribal-consent-notice">
+                    {CONSENT_CHECKBOX_LABEL}
+                  </span>
                 </label>
               </div>
 
@@ -538,8 +604,15 @@ export function TribalVerificationModal({
                   type="button"
                   disabled={loading || !consent}
                   onClick={() => {
-                    if (!firstName.trim() || !lastName.trim() || !resolvedNation.trim() || !tribalEnrollmentId.trim()) {
-                      setError('Manual review needs your name, tribe and enrollment ID.')
+                    if (
+                      !firstName.trim() ||
+                      !lastName.trim() ||
+                      !resolvedNation.trim() ||
+                      !tribalEnrollmentId.trim()
+                    ) {
+                      setError(
+                        'Manual review needs your name, tribe and enrollment ID.'
+                      )
                       return
                     }
                     void handleSubmitVerification(true)
@@ -594,14 +667,23 @@ export function TribalVerificationModal({
                   onChange={(e) => setCarrierMethod(e.target.value as any)}
                   className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white"
                 >
-                  <option value="COMMON_CARRIER">Common Carrier (USPS / FedEx / UPS to Reservation)</option>
-                  <option value="SELLER_DELIVERY">Seller Vehicle Direct Delivery to Reservation</option>
-                  <option value="FOB_RESERVATION">FOB Reservation (Title transfers on Tribal Land)</option>
+                  <option value="COMMON_CARRIER">
+                    Common Carrier (USPS / FedEx / UPS to Reservation)
+                  </option>
+                  <option value="SELLER_DELIVERY">
+                    Seller Vehicle Direct Delivery to Reservation
+                  </option>
+                  <option value="FOB_RESERVATION">
+                    FOB Reservation (Title transfers on Tribal Land)
+                  </option>
                 </select>
               </div>
 
               {/* Digital Signature Canvas */}
-              <DigitalSignaturePad onSignatureChange={setSignatureData} disabled={loading} />
+              <DigitalSignaturePad
+                onSignatureChange={setSignatureData}
+                disabled={loading}
+              />
 
               <div className="flex justify-between items-center pt-2">
                 <button
@@ -636,8 +718,13 @@ export function TribalVerificationModal({
                 <Info className="w-8 h-8" />
               </div>
               <div>
-                <h4 className="text-lg font-bold text-slate-900">Submitted for review</h4>
-                <p className="text-xs text-slate-600 mt-1">{pendingMessage} We&apos;ll email you. No discount or tax exemption has been applied yet.</p>
+                <h4 className="text-lg font-bold text-slate-900">
+                  Submitted for review
+                </h4>
+                <p className="text-xs text-slate-600 mt-1">
+                  {pendingMessage} We&apos;ll email you. No discount or tax
+                  exemption has been applied yet.
+                </p>
               </div>
               <button
                 type="button"
@@ -659,10 +746,12 @@ export function TribalVerificationModal({
           if (scannedData.firstName) setFirstName(scannedData.firstName)
           if (scannedData.lastName) setLastName(scannedData.lastName)
           if (scannedData.birthDate) setBirthDate(scannedData.birthDate)
-          if (scannedData.enrollmentId) setTribalEnrollmentId(scannedData.enrollmentId)
+          if (scannedData.enrollmentId)
+            setTribalEnrollmentId(scannedData.enrollmentId)
           if (scannedData.tribalNation) {
             const match = KNOWN_TRIBAL_NATIONS.find(
-              (n) => n.name.toLowerCase() === scannedData.tribalNation?.toLowerCase()
+              (n) =>
+                n.name.toLowerCase() === scannedData.tribalNation?.toLowerCase()
             )
             if (match) {
               setTribalNation(match.name)
@@ -676,7 +765,11 @@ export function TribalVerificationModal({
           if (scannedData.state) setState(scannedData.state)
           if (scannedData.zip) {
             setZip(scannedData.zip)
-            handleCheckGeofence(scannedData.zip, scannedData.state, scannedData.address1)
+            handleCheckGeofence(
+              scannedData.zip,
+              scannedData.state,
+              scannedData.address1
+            )
           }
           setIsInternalScannerOpen(false)
         }}

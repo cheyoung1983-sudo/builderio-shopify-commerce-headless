@@ -43,32 +43,35 @@ export const REPAIR_STAGES: RepairStageInfo[] = [
     stage: 2,
     key: 'inbound_transit',
     label: 'Inbound Transit',
-    description: 'Package scanned by courier and in transit to Spokane Cleanroom Facility',
+    description:
+      'Package scanned by courier and in transit to Spokane Cleanroom Facility',
     icon: Truck,
   },
   {
     stage: 3,
     key: 'bench_diagnostic',
     label: 'Intake & Bench Diagnostic',
-    description: 'Hardware inspection, microsoldering/screen fitting, and OEM calibration',
+    description:
+      'Hardware inspection, microsoldering/screen fitting, and OEM calibration',
     icon: Cpu,
   },
   {
     stage: 4,
     key: 'quality_testing',
     label: 'QC & Pressure Seal Testing',
-    description: 'Water-resistance gasket test, display touch mapping, and battery charge cycling',
+    description:
+      'Water-resistance gasket test, display touch mapping, and battery charge cycling',
     icon: ShieldCheck,
   },
   {
     stage: 5,
     key: 'outbound_delivery',
     label: 'Outbound Priority Return',
-    description: 'Device packaged with tamper seals and shipped via prepaid USPS Ground Advantage ($100 coverage)',
+    description:
+      'Device packaged with tamper seals and shipped via prepaid USPS Ground Advantage ($100 coverage)',
     icon: CheckCircle2,
   },
 ]
-
 
 const NOT_FOUND_MESSAGE =
   'We could not find a repair matching that Repair Request ID and email. Please double-check both and try again.'
@@ -104,7 +107,9 @@ export const RepairStatusLookup: React.FC<RepairStatusLookupProps> = ({
       const cleanRms = rmsToSearch.trim().toUpperCase()
       const cleanEmail = emailToSearch.trim().toLowerCase()
       if (!cleanRms || !cleanEmail) {
-        setErrorMessage('Please enter both your Repair Request ID and your email address.')
+        setErrorMessage(
+          'Please enter both your Repair Request ID and your email address.'
+        )
         return
       }
       setLoading(true)
@@ -129,7 +134,9 @@ export const RepairStatusLookup: React.FC<RepairStatusLookupProps> = ({
         }
       } catch {
         setRecord(null)
-        setErrorMessage('Could not connect to repair tracking server. Please check your network connection.')
+        setErrorMessage(
+          'Could not connect to repair tracking server. Please check your network connection.'
+        )
       } finally {
         setLoading(false)
       }
@@ -142,7 +149,9 @@ export const RepairStatusLookup: React.FC<RepairStatusLookupProps> = ({
     executeLookup(rmsInput, emailInput)
   }
 
-  const stageIndex = record ? Math.max(1, REPAIR_STAGES.findIndex((st) => st.key === record.status) + 1) : 1
+  const stageIndex = record
+    ? Math.max(1, REPAIR_STAGES.findIndex((st) => st.key === record.status) + 1)
+    : 1
   const updated = formatUpdated(record?.updatedAt)
 
   return (
@@ -160,7 +169,8 @@ export const RepairStatusLookup: React.FC<RepairStatusLookupProps> = ({
               </h2>
             </div>
             <p className="text-xs text-neutral-500 mt-1">
-              Enter your Repair Request ID (RMS#) and contact email to view verified diagnostic telemetry
+              Enter your Repair Request ID (RMS#) and contact email to view
+              verified diagnostic telemetry
             </p>
           </div>
 
@@ -178,7 +188,8 @@ export const RepairStatusLookup: React.FC<RepairStatusLookupProps> = ({
                 htmlFor="lookup-rms-input"
                 className="block text-xs font-semibold text-neutral-800 uppercase tracking-wider mb-1.5"
               >
-                Repair Request ID (RMS#) <span className="text-rose-600">*</span>
+                Repair Request ID (RMS#){' '}
+                <span className="text-rose-600">*</span>
               </label>
               <div className="relative">
                 <input
@@ -233,7 +244,9 @@ export const RepairStatusLookup: React.FC<RepairStatusLookupProps> = ({
             >
               <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
               <div>
-                <p className="font-semibold text-rose-900">Verification Notice</p>
+                <p className="font-semibold text-rose-900">
+                  Verification Notice
+                </p>
                 <p className="mt-0.5 text-rose-700">{errorMessage}</p>
               </div>
             </div>
@@ -266,18 +279,27 @@ export const RepairStatusLookup: React.FC<RepairStatusLookupProps> = ({
       </div>
 
       {record && (
-        <div id="verified-repair-details" className="bg-white rounded-2xl border border-neutral-200/90 shadow-sm p-5 sm:p-7 space-y-5">
+        <div
+          id="verified-repair-details"
+          className="bg-white rounded-2xl border border-neutral-200/90 shadow-sm p-5 sm:p-7 space-y-5"
+        >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <span className="font-mono text-xs font-bold text-neutral-700">{record.rmsNumber}</span>
-              <h3 className="text-lg font-bold text-neutral-900">{record.deviceModel}</h3>
+              <span className="font-mono text-xs font-bold text-neutral-700">
+                {record.rmsNumber}
+              </span>
+              <h3 className="text-lg font-bold text-neutral-900">
+                {record.deviceModel}
+              </h3>
             </div>
             <div className="text-xs text-neutral-600 space-y-1 sm:text-right">
               {updated && <p>Last update: {updated}</p>}
               {record.estimatedCompletion && (
                 <p className="inline-flex items-center gap-1.5 text-emerald-800">
                   <Clock className="w-3.5 h-3.5" />
-                  <span>Estimated completion: {record.estimatedCompletion}</span>
+                  <span>
+                    Estimated completion: {record.estimatedCompletion}
+                  </span>
                 </p>
               )}
             </div>
@@ -300,8 +322,12 @@ export const RepairStatusLookup: React.FC<RepairStatusLookupProps> = ({
                   }`}
                 >
                   <Icon className="w-4 h-4 mb-1.5 text-emerald-700" />
-                  <p className="text-xs font-bold text-neutral-900">{st.label}</p>
-                  <p className="text-[11px] text-neutral-600 mt-0.5">{st.description}</p>
+                  <p className="text-xs font-bold text-neutral-900">
+                    {st.label}
+                  </p>
+                  <p className="text-[11px] text-neutral-600 mt-0.5">
+                    {st.description}
+                  </p>
                 </li>
               )
             })}
