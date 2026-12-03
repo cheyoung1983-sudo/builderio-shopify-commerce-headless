@@ -84,6 +84,13 @@ describe('prelaunch hours, mail-in-only, and tribal promo copy', () => {
     expect(read('components/voice/FloatingVoiceAgentWrapper.tsx')).toContain("isOnSiteServiceOffered() ? 'Spokane On-Site' : 'Mail-In Repair'")
   })
 
+
+  test('mobile-repair-spokane returns notFound until on-site service is offered', () => {
+    const src = read('pages/mobile-repair-spokane.tsx')
+    expect(src).toContain('isOnSiteServiceOffered')
+    expect(src).toContain('notFound: true')
+  })
+
   test('canonical hours constant matches the approved schedule', () => {
     expect(SUPPORT_HOURS.footerLine).toBe('Hours: Wednesday – Saturday, 10:00 AM – 8:00 PM PT')
   })

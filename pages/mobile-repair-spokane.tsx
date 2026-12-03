@@ -1,6 +1,19 @@
+import type { GetServerSideProps } from 'next'
 import Head from 'next/head'
 import Link from 'next/link'
 import { DynamicSEO } from '@components/common/DynamicSEO'
+import { isOnSiteServiceOffered } from '@lib/launch-schedule'
+
+// On-site / mobile Spokane repair is not offered until Feb 1, 2027
+// (America/Los_Angeles). Until then this route 404s so the on-site and
+// OEM-grade claims are not public. The page returns automatically on
+// the relaunch date via isOnSiteServiceOffered().
+export const getServerSideProps: GetServerSideProps = async () => {
+  if (!isOnSiteServiceOffered()) {
+    return { notFound: true }
+  }
+  return { props: {} }
+}
 
 const localBusinessJsonLd = {
   '@context': 'https://schema.org',
