@@ -97,7 +97,7 @@ export const TribalEligibilityCalculator: React.FC = () => {
         requiredForm,
         scenarioTitle: 'Scenario 1: Full Privileges (20% Off + 100% Sales Tax Exemption)',
         scenarioDescription:
-          'Your purchase qualifies for both our official 20% commercial discount on all repair parts AND complete statutory exemption from state and local retail sales tax.',
+          'Your purchase qualifies for both our official fixed 20% discount on screen repairs, applied automatically at checkout, AND complete statutory exemption from state and local retail sales tax. Battery replacements, iPad glass, and camera lens repairs are full price.',
       }
     }
 
@@ -111,9 +111,9 @@ export const TribalEligibilityCalculator: React.FC = () => {
         stateNotice,
         statuteCode,
         requiredForm,
-        scenarioTitle: 'Scenario 2: Commercial Identity Privileges (20% Off Parts)',
+        scenarioTitle: 'Scenario 2: Commercial Identity Privileges (20% Off Screen Repairs)',
         scenarioDescription:
-          'As an enrolled tribal member, you receive the full official 20% discount on wholesale repair components. Because the delivery destination is off-reservation, standard state sales tax applies.',
+          'As an enrolled tribal member, you receive the official fixed 20% discount on screen repairs, applied automatically at checkout. Battery replacements, iPad glass, and camera lens repairs are full price. Because the delivery destination is off-reservation, standard state sales tax applies.',
       }
     }
 
@@ -303,7 +303,7 @@ export const TribalEligibilityCalculator: React.FC = () => {
             {result.discountPercentage > 0 && (
               <span className="inline-flex items-center gap-1 rounded-lg bg-amber-500/20 border border-amber-400/30 px-3 py-1 text-xs font-bold text-amber-300">
                 <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                20% OFF PARTS
+                20% OFF SCREEN REPAIRS
               </span>
             )}
             {result.isTaxExempt ? (
@@ -328,7 +328,7 @@ export const TribalEligibilityCalculator: React.FC = () => {
           <div className="bg-neutral-800/60 rounded-lg p-3">
             <span className="text-neutral-400 block text-[11px]">Enrolled Member Benefit</span>
             <span className="font-semibold text-white mt-0.5 block">
-              {result.isEnrolled ? '20% Off Display Assemblies & Batteries' : 'Standard Pricing'}
+              {result.isEnrolled ? '20% Off Screen Repairs' : 'Standard Pricing'}
             </span>
           </div>
 

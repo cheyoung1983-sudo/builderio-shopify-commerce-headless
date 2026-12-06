@@ -68,6 +68,10 @@ export const TribalDiscountAccountCard: React.FC<TribalDiscountAccountCardProps>
 
       <TribalHowItWorks mode={mode} variant="compact" idPrefix="tribal-account-how" />
 
+      <p className="mt-3 text-xs text-neutral-700">
+        The fixed 20% discount applies to screen repairs only and is applied automatically at checkout. Battery replacements, iPad glass, and camera lens repairs are full price.
+      </p>
+
       <TribalVerifyCta mode={mode} customerEmail={customerEmail} className="mt-4" />
 
       <p className="mt-4 text-xs text-neutral-600">

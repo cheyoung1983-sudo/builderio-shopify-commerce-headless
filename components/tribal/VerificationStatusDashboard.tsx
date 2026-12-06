@@ -293,7 +293,7 @@ export function VerificationStatusDashboard({
               </span>
             </div>
             <p className="text-xs text-slate-600 leading-relaxed">
-              Enrolled tribal members receive an automatic <strong>20% discount</strong> on all qualifying parts and screens. Applies universally regardless of shipping location.
+              Enrolled tribal members receive an automatic <strong>20% discount</strong> on screen repairs. The fixed 20% is applied automatically at checkout. Battery replacements, iPad glass, and camera lens repairs are full price. Applies regardless of shipping location.
             </p>
             <div className="mt-4 pt-3 border-t border-indigo-100 flex items-center justify-between text-[11px] text-slate-500">
               <span>Customer Tag:</span>

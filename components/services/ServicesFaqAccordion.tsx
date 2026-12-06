@@ -123,9 +123,9 @@ const FAQ_DATABASE: FaqItem[] = [
     statuteTag: 'DisplayCellPros Identity Program',
     question: 'What is the official 20% Tribal Commercial Discount and who qualifies?',
     answer:
-      'DisplayCellPros proudly offers an official 20% commercial identity discount on all mobile device replacement screens, batteries, and precision technician toolkits to all officially enrolled members of federally recognized American Indian and Alaska Native tribes.',
+      'DisplayCellPros offers a fixed 20% discount on screen repairs to officially enrolled members of federally recognized American Indian and Alaska Native tribes. The discount is applied automatically at checkout. Battery replacements, iPad glass, and camera lens repairs are full price.',
     bulletPoints: [
-      '20% Off Wholesale Parts: Applies across our full catalog of OLED displays, LCD assemblies, batteries, and technician tools.',
+      '20% Off Screen Repairs: A fixed 20% off screen and display repairs, applied automatically at checkout. Battery replacements, iPad glass, and camera lens repairs are full price.',
       'Universal Applicability: Available to enrolled members regardless of delivery location (both on-reservation and off-reservation addresses).',
       'No Public Promo Codes: Applied automatically at checkout once verified, preventing code expiration or browser extension scraping.',
     ],
@@ -140,9 +140,9 @@ const FAQ_DATABASE: FaqItem[] = [
     answer:
       'They are two separate benefits that can be enjoyed individually or combined:',
     bulletPoints: [
-      'Commercial Discount (20% Off): A discretionary business discount provided by DisplayCellPros to honor tribal members. It reduces the item sales price prior to tax calculation, regardless of shipping destination.',
+      'Commercial Discount (20% Off Screen Repairs): A discretionary business discount provided by DisplayCellPros to honor tribal members. It reduces the price of screen repairs prior to tax calculation, regardless of shipping destination. Battery replacements, iPad glass, and camera lens repairs are full price.',
       'Sales Tax Exemption: A legal statutory exemption from state and local sales taxes governed by federal Indian law, requiring on-reservation physical delivery.',
-      'Combined Benefit: When an enrolled member ships directly to a reservation address, they receive BOTH the 20% discount and complete sales tax exemption.',
+      'Combined Benefit: When an enrolled member ships a screen repair directly to a reservation address, they receive BOTH the fixed 20% screen-repair discount and complete sales tax exemption.',
     ],
   },
   {
@@ -157,7 +157,7 @@ const FAQ_DATABASE: FaqItem[] = [
       'Submit your details: Sign in to your account and send us your name and tribe.',
       "ID check on Stripe (when open): Depending on what is open when you apply, you may be asked to photograph an unexpired photo ID and take a quick selfie on Stripe's secure page. The photos go to Stripe, not to us, and we don't store ID images or ID numbers.",
       'Manual review: If online submission is not open, or a check is declined or fails, call (509) 255-3852 or email support@displaycellpros.com and we will review your enrollment.',
-      'Account tagging: Once approved, your account is tagged as a verified tribal member and the fixed 20% discount applies automatically at checkout. There is no code to enter.',
+      'Account tagging: Once approved, your account is tagged as a verified tribal member and the fixed 20% discount on screen repairs applies automatically at checkout. There is no code to enter.',
     ],
     link: { href: TRIBAL_PAGE_PATH + '#how-it-works', label: 'See how verification works' },
   },

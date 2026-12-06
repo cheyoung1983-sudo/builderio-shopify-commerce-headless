@@ -146,7 +146,7 @@ export default function ServicesFaqPage() {
                   <ul className="space-y-2 text-xs text-neutral-700">
                     <li className="flex items-start gap-2">
                       <CheckCircle2 className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                      <span><strong>Universal Applicability:</strong> Available on all replacement screens, batteries, and toolkits regardless of shipping address.</span>
+                      <span><strong>Universal Applicability:</strong> A fixed 20% off screen repairs, applied automatically at checkout, regardless of shipping address. Battery replacements, iPad glass, and camera lens repairs are full price.</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <CheckCircle2 className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
@@ -154,7 +154,7 @@ export default function ServicesFaqPage() {
                     </li>
                     <li className="flex items-start gap-2">
                       <CheckCircle2 className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                      <span><strong>Automatic Checkout Application:</strong> Once approved, your account automatically receives a fixed 20% off. There is no code to enter.</span>
+                      <span><strong>Automatic Checkout Application:</strong> Once approved, your account automatically receives a fixed 20% off screen repairs at checkout. There is no code to enter.</span>
                     </li>
                   </ul>
                 </div>
@@ -231,14 +231,14 @@ export default function ServicesFaqPage() {
                       <td className="py-3 px-3 font-semibold text-neutral-900">Scenario 1 (Maximum Savings)</td>
                       <td className="py-3 px-3">Verified Enrolled Member</td>
                       <td className="py-3 px-3">On-Reservation (Indian Country)</td>
-                      <td className="py-3 px-3 font-bold text-amber-700">20% Off Parts</td>
+                      <td className="py-3 px-3 font-bold text-amber-700">20% Off Screen Repairs</td>
                       <td className="py-3 px-3 font-bold text-emerald-700">100% Tax Exempt (Entity Code C)</td>
                     </tr>
                     <tr>
                       <td className="py-3 px-3 font-semibold text-neutral-900">Scenario 2 (Identity Privilege)</td>
                       <td className="py-3 px-3">Verified Enrolled Member</td>
                       <td className="py-3 px-3">Off-Reservation Address</td>
-                      <td className="py-3 px-3 font-bold text-amber-700">20% Off Parts</td>
+                      <td className="py-3 px-3 font-bold text-amber-700">20% Off Screen Repairs</td>
                       <td className="py-3 px-3 text-neutral-500">Standard State Tax Applied</td>
                     </tr>
                     <tr>

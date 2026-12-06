@@ -53,8 +53,9 @@ export const TribalEligibilityChecker: React.FC<TribalEligibilityCheckerProps> =
             tribal enrollment reviewed. Do not post your enrollment number publicly.
           </p>
           <p>
-            Once your enrollment is approved, the discount is applied to your account; you do not need to enter a
-            code.
+            Once your enrollment is approved, a fixed 20% discount on screen repairs is applied automatically at
+            checkout. There is no code to enter. Battery replacements, iPad glass, and camera lens repairs are full
+            price.
           </p>
         </div>
       </div>

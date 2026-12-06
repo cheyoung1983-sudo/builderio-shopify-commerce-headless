@@ -50,12 +50,12 @@ export default function TribalDiscountPage({ mode, signedIn, customerEmail }: Tr
         <title>Tribal Member 20% Discount | How Verification Works | DisplayCellPros</title>
         <meta
           name="description"
-          content="A fixed 20% discount for enrolled members of any USA federally recognized tribe. See how verification works, what we collect, and how to start."
+          content="A fixed 20% discount on screen repairs for enrolled members of any USA federally recognized tribe, applied automatically at checkout. Battery replacements, iPad glass, and camera lens repairs are full price."
         />
         <meta property="og:title" content="Tribal Member 20% Discount | DisplayCellPros" />
         <meta
           property="og:description"
-          content="A fixed 20% discount for enrolled members of any USA federally recognized tribe. See how verification works."
+          content="A fixed 20% discount on screen repairs for enrolled members of any USA federally recognized tribe, applied automatically at checkout."
         />
       </Head>
 
@@ -78,10 +78,11 @@ export default function TribalDiscountPage({ mode, signedIn, customerEmail }: Tr
               <span>Tribal Member Discount</span>
             </div>
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-neutral-900">
-              20% off for tribal members
+              20% off screen repairs for tribal members
             </h1>
             <p className="text-base text-neutral-800 font-medium">{TRIBAL_ELIGIBILITY_LINE}</p>
             <p className="text-sm sm:text-base text-neutral-700 max-w-2xl">{TRIBAL_DISCOUNT_LINE}</p>
+            <p className="text-sm sm:text-base text-neutral-700 max-w-2xl">The discount applies to screen repairs only. Battery replacements, iPad glass, and camera lens repairs are full price.</p>
             <p className="text-sm">
               <a href="#verify" className="font-semibold text-emerald-800 underline hover:text-emerald-950">
                 Jump to verification

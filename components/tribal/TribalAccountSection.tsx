@@ -54,7 +54,7 @@ export function TribalAccountSection({
               Tribal Member Benefits & Tax Exemption
             </h3>
             <p className="text-xs text-slate-500">
-              Enrolled member identity verification, commercial 20% discount, and on-reservation statutory tax exemptions.
+              Enrolled member identity verification, a fixed 20% discount on screen repairs, and on-reservation statutory tax exemptions.
             </p>
           </div>
         </div>
@@ -107,7 +107,7 @@ export function TribalAccountSection({
                 Track 1: 20% Commercial Discount
               </div>
               <p className="text-xs text-slate-600">
-                Automatically applied to all orders for tag <code className="text-[11px] bg-slate-200 px-1 py-0.5 rounded font-mono">tribal-member-verified</code>.
+                A fixed 20% off screen repairs, applied automatically at checkout, for tag <code className="text-[11px] bg-slate-200 px-1 py-0.5 rounded font-mono">tribal-member-verified</code>. Battery replacements, iPad glass, and camera lens repairs are full price.
               </p>
             </div>
 
@@ -127,7 +127,7 @@ export function TribalAccountSection({
       ) : (
         <div className="p-4 bg-slate-50 border border-dashed border-slate-300 rounded-xl text-center space-y-2">
           <p className="text-xs text-slate-600 max-w-md mx-auto">
-            Are you an enrolled member of a federally recognized Native American or Alaskan Native tribe? Verify your enrollment to unlock your 20% member discount and on-reservation sales tax exemptions.
+            Are you an enrolled member of a federally recognized Native American or Alaskan Native tribe? Verify your enrollment to unlock your fixed 20% discount on screen repairs, applied automatically at checkout, and on-reservation sales tax exemptions. Battery replacements, iPad glass, and camera lens repairs are full price.
           </p>
           <button
             type="button"
