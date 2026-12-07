@@ -37,7 +37,7 @@ describe('Services & Discounts FAQ Education Hub', () => {
       'Scenario 1: Full Privileges (20% Off + 100% Sales Tax Exemption)'
     )
     expect(content).toContain(
-      'Scenario 2: Commercial Identity Privileges (20% Off Parts)'
+      'Scenario 2: Commercial Identity Privileges (20% Off Screen Repairs)'
     )
   })
 

@@ -28,7 +28,7 @@ export function SuccessToast({
   tagName = 'tribal-member-verified',
   discountPercentage = 20,
   message = 'Your tribal membership verification was successful!',
-  subMessage = 'The Shopify customer tag has been added to your profile. Your 20% commercial discount is now active across all qualified catalog items.',
+  subMessage = 'The Shopify customer tag has been added to your profile. Your fixed 20% discount on screen repairs is now applied automatically at checkout. Battery replacements, iPad glass, and camera lens repairs are full price.',
   duration = 7000,
   onClose,
   actionLabel,

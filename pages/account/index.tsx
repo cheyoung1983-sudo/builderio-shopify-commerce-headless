@@ -199,10 +199,10 @@ export default function AccountPage({ customer, loginError, tribalMode }: Accoun
               >
                 <h2 id="tribal-promo-heading" className="flex items-center gap-2 text-amber-900 font-bold text-sm mb-1">
                   <Sparkles aria-hidden="true" className="w-4 h-4 text-amber-700" />
-                  <span>Tribal Member Discount: 20% off</span>
+                  <span>Tribal Member Discount: 20% off screen repairs</span>
                 </h2>
                 <p className="text-xs text-neutral-700 leading-relaxed mb-4">
-                  {TRIBAL_ELIGIBILITY_LINE} A fixed 20%, applied automatically once you are verified.
+                  {TRIBAL_ELIGIBILITY_LINE} A fixed 20% off screen repairs, applied automatically at checkout once you are verified. Battery replacements, iPad glass, and camera lens repairs are full price.
                 </p>
                 <div className="flex flex-wrap items-center gap-3">
                   <Link

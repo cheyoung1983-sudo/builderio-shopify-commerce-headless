@@ -727,22 +727,15 @@ export default function ElevenLabsAgent({ initialOpen = false } = {}) {
             const model = String(deviceModel || "Smartphone").trim();
             const service = String(repairType || "Screen Replacement").trim();
 
-            // Standard Spokane technical repair quote estimates
-            let priceRange = "$129.00 - $189.00";
-            if (model.toLowerCase().includes("pro max") || model.toLowerCase().includes("ultra")) {
-              priceRange = "$199.00 - $279.00";
-            } else if (model.toLowerCase().includes("battery")) {
-              priceRange = "$69.00 - $99.00";
-            } else if (model.toLowerCase().includes("ipad") || model.toLowerCase().includes("tablet")) {
-              priceRange = "$149.00 - $229.00";
-            }
+            // Prices live in Shopify, not in this widget. Never invent a quote range.
+            const priceGuidance = "See current pricing on the product page. We do not quote a price range here.";
 
             setTranscript((prev) => [
               ...prev,
               {
                 id: `quote-${Date.now()}`,
                 sender: "system",
-                text: `Spokane Quote Generated: ${model} (${service}) — ${priceRange} (Includes 1-Year Warranty${isOnSiteServiceOffered() ? " & On-Site Labor" : " & Mail-In Repair"})`,
+                text: `Spokane Quote: ${model} (${service}) — ${priceGuidance} (Includes 1-Year Warranty${isOnSiteServiceOffered() ? " & On-Site Labor" : " & Mail-In Repair"})`,
                 timestamp: new Date(),
               },
             ]);
@@ -751,7 +744,7 @@ export default function ElevenLabsAgent({ initialOpen = false } = {}) {
               success: true,
               device: model,
               service,
-              estimatedPrice: priceRange,
+              estimatedPrice: priceGuidance,
               warranty: "1-Year Comprehensive Warranty",
               turnaroundTime: isOnSiteServiceOffered()
                 ? "25–45 minutes on-site in Spokane, WA"

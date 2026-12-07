@@ -47,8 +47,8 @@ if (pricingCanvas && window.Chart) {
             labels: skuLabels,
             datasets: [
                 {
-                    label: 'Approved member: 20% off repairs & accessories (example prices, before tax)',
-                    data: [144.00, 80.00, 24.00, 25.00, 40.00, 130.00],
+                    label: 'Approved member: 20% off screen repairs (example prices, before tax)',
+                    data: [144.00, 100.00, 30.00, 25.00, 40.00, 130.00],
                     backgroundColor: '#2563EB',
                     borderRadius: 4
                 },
@@ -117,10 +117,10 @@ var pipelineStages = [
     },
     {
         badge: 'STEP 3',
-        title: 'Fixed 20% Off Repairs and Accessories',
+        title: 'Fixed 20% Off Screen Repairs',
         endpoint: 'Customer account tag',
-        problem: 'Once you\'re approved, we add a tag to your customer account. The tag applies a fixed 20% discount to the full price of all repairs and accessories.',
-        solution: 'The 20% does not apply to the $25 trip fee, the $40 mail-in kit, shipping, or IT services. Sales tax is still charged at checkout.'
+        problem: 'Once you\'re approved, we add a tag to your customer account. The tag applies a fixed 20% discount to screen repairs, applied automatically at checkout.',
+        solution: 'The 20% does not apply to battery replacements, iPad glass, camera lens repairs, accessories, the $25 trip fee, the $40 mail-in kit, shipping, or IT services. Sales tax is still charged at checkout.'
     },
     {
         badge: 'STEP 4',
@@ -157,8 +157,8 @@ var simOnResEl = document.getElementById('simOnRes');
 var simJurisdictionEl = document.getElementById('simJurisdiction');
 
 var TAG = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider ';
-var DISCOUNT_ON = '20% off repairs and accessories';
-var DISCOUNT_ON_DETAIL = 'Applied to the full price through the tag on your customer account. It does not apply to the $25 trip fee, the $40 mail-in kit, shipping, or IT services.';
+var DISCOUNT_ON = '20% off screen repairs';
+var DISCOUNT_ON_DETAIL = 'A fixed 20% off screen repairs, applied automatically at checkout through the tag on your customer account. Battery replacements, iPad glass, camera lens repairs, accessories, the $25 trip fee, the $40 mail-in kit, shipping, and IT services are full price.';
 
 function updateSimulator() {
     var verified = simVerifiedEl.checked;
@@ -179,7 +179,7 @@ function updateSimulator() {
         t1ResEl.className = 'text-lg font-extrabold text-amber-300 mt-1';
         t1ResEl.textContent = DISCOUNT_ON;
         t1DetEl.textContent = DISCOUNT_ON_DETAIL;
-        payloadEl.textContent = 'At checkout: 20% off repairs and accessories; sales tax charged';
+        payloadEl.textContent = 'At checkout: 20% off screen repairs; sales tax charged';
     } else {
         t1ResEl.className = 'text-lg font-extrabold text-slate-300 mt-1';
         t1ResEl.textContent = 'No member discount';
