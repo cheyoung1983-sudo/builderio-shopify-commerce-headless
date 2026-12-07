@@ -56,9 +56,9 @@ function loadEnv() {
 loadEnv()
 
 function maskSecret(val) {
+  // Never echo any part of a secret (CodeQL js/clear-text-logging).
   if (!val || typeof val !== 'string') return '(empty)'
-  if (val.length <= 8) return '****'
-  return `${val.slice(0, 4)}...${val.slice(-4)}`
+  return '(redacted)'
 }
 
 function normalizeDomain(rawDomain) {
@@ -96,7 +96,7 @@ async function runDiagnostic() {
   console.log(`  Token Present  : ${token ? 'Yes' : 'No'}`)
   if (token) {
     const isPrivate = token.startsWith('shpat_') || token.startsWith('shpua_')
-    console.log(`  Token Mask     : ${maskSecret(token)} (${isPrivate ? 'Private Token' : 'Public Storefront Token'})`)
+    console.log(`  Token Type     : ${isPrivate ? 'Private Token' : 'Public Storefront Token'}`)
   }
 
   if (!domain) {

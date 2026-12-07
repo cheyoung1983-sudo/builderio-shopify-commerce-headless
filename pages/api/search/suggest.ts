@@ -124,6 +124,20 @@ export function escapeHtml(value: unknown): string {
     .replace(/'/g, '&#39;')
 }
 
+/** Escape `text` and wrap the first case-insensitive match of `term` in <b>. */
+export function highlightHtml(text: string, term: string): string {
+  const lowerTerm = String(term ?? '').toLowerCase()
+  const index = lowerTerm ? text.toLowerCase().indexOf(lowerTerm) : -1
+  if (index < 0) return escapeHtml(text)
+  return (
+    escapeHtml(text.slice(0, index)) +
+    '<b>' +
+    escapeHtml(text.slice(index, index + lowerTerm.length)) +
+    '</b>' +
+    escapeHtml(text.slice(index + lowerTerm.length))
+  )
+}
+
 export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
@@ -289,14 +303,7 @@ export default async function handler(
 
       queries = suggestionCandidates.slice(0, 4).map((text) => {
         // Highlight matching query substring in styled_text
-        const index = text.toLowerCase().indexOf(lowerQ)
-        let styledText = escapeHtml(text)
-        if (index >= 0) {
-          const before = text.slice(0, index)
-          const match = text.slice(index, index + lowerQ.length)
-          const after = text.slice(index + lowerQ.length)
-          styledText = `${escapeHtml(before)}<b>${escapeHtml(match)}</b>${escapeHtml(after)}`
-        }
+        const styledText = highlightHtml(text, lowerQ)
 
         return {
           text,
@@ -318,6 +325,12 @@ export default async function handler(
         queries,
       })
       res.setHeader('Content-Type', 'text/html; charset=utf-8')
+      // Fragment is injected by client JS; if opened directly, block scripts.
+      res.setHeader(
+        'Content-Security-Policy',
+        "default-src 'none'; img-src https: data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'self'"
+      )
+      res.setHeader('X-Content-Type-Options', 'nosniff')
       return res.status(200).send(html)
     }
 
@@ -371,7 +384,7 @@ function generatePredictiveSearchHtml(params: {
                 .map(
                   (q) => `
                 <li role="option">
-                  <a href="${escapeHtml(q.url)}">${q.styled_text}</a>
+                  <a href="${escapeHtml(q.url)}">${highlightHtml(q.text, terms)}</a>
                 </li>
               `
                 )

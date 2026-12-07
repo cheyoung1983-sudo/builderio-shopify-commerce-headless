@@ -80,7 +80,6 @@ export const MailInRepairRequest: React.FC<MailInRepairRequestProps> = ({
             if (parsed.deviceModel) setDeviceModel(parsed.deviceModel)
             if (parsed.serialNumber) setSerialNumber(parsed.serialNumber)
             if (parsed.issueDescription) setIssueDescription(parsed.issueDescription)
-            if (parsed.passcode) setPasscode(parsed.passcode)
             if (parsed.recipientName) setRecipientName(parsed.recipientName)
             if (parsed.email) setEmail(parsed.email)
             if (parsed.street) setStreet(parsed.street)
@@ -106,7 +105,7 @@ export const MailInRepairRequest: React.FC<MailInRepairRequestProps> = ({
           deviceModel,
           serialNumber,
           issueDescription,
-          passcode,
+          // The device passcode is deliberately NOT saved to sessionStorage.
           recipientName,
           email,
           street,
@@ -124,7 +123,6 @@ export const MailInRepairRequest: React.FC<MailInRepairRequestProps> = ({
     deviceModel,
     serialNumber,
     issueDescription,
-    passcode,
     recipientName,
     email,
     street,

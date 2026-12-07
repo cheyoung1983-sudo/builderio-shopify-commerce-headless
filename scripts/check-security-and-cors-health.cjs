@@ -67,9 +67,10 @@ apiFiles.forEach((file) => {
       // Fix manual fragile check to use isAllowedOrigin
       if (hasFragileOriginCheck) {
         if (!updated.includes('isAllowedOrigin')) {
+          // Add isAllowedOrigin to the existing named import from api-security.
           updated = updated.replace(
-            /from\s+['"]([^'"]*api-security)['"]/,
-            (match) => match.replace('api-security', 'api-security').replace('{', '{\n  isAllowedOrigin,')
+            /import\s*\{([^}]*)\}\s*from\s*(['"][^'"]*api-security['"])/,
+            (_match, names, source) => `import {\n  isAllowedOrigin,${names}} from ${source}`
           );
         }
 

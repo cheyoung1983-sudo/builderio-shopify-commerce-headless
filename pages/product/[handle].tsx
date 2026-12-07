@@ -41,7 +41,7 @@ export async function getStaticProps({
     const page = await resolveBuilderContent(builderModel, locale, {
       productHandle: handle,
     }).catch((err) => {
-      console.warn(`[pages/product] Error resolving Builder content for handle "${handle}":`, err)
+      console.warn('[pages/product] Error resolving Builder content for handle:', String(handle), err)
       return null
     })
 
@@ -54,7 +54,7 @@ export async function getStaticProps({
     }
 
     const layoutProps = await getLayoutProps().catch((err) => {
-      console.warn(`[pages/product] Error resolving layout props for handle "${handle}":`, err)
+      console.warn('[pages/product] Error resolving layout props for handle:', String(handle), err)
       return { theme: null }
     })
 
@@ -67,7 +67,7 @@ export async function getStaticProps({
       },
     }
   } catch (error) {
-    console.error(`[pages/product] Unexpected error in getStaticProps for handle "${handle}":`, error)
+    console.error('[pages/product] Unexpected error in getStaticProps for handle:', String(handle), error)
     return {
       notFound: true,
       revalidate: 30,

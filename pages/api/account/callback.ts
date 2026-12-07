@@ -58,9 +58,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       codeVerifier,
     })
 
-    const isSecure = process.env.NODE_ENV === 'production'
-    const sessionCookieOpts = `Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000${isSecure ? '; Secure' : ''}`
-    const clearCookieOpts = `Path=/; HttpOnly; SameSite=Lax; Max-Age=0${isSecure ? '; Secure' : ''}`
+    const sessionCookieOpts = `Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000; Secure`
+    const clearCookieOpts = `Path=/; HttpOnly; SameSite=Lax; Max-Age=0; Secure`
 
     res.setHeader('Set-Cookie', [
       `shopify_customer_token=${tokens.accessToken}; ${sessionCookieOpts}`,
