@@ -8,6 +8,31 @@ import {
 import { validateExemptionCertificate } from '../../../lib/tribal/validation.ts'
 import { isAdminSession } from '../../../lib/tribal/admin-auth.ts'
 
+type QueryParam = string | string[] | undefined
+
+// Next.js query params are string | string[] (an array when a key is repeated, e.g. ?format=pdf&format=x).
+// Only accept a single string value so a crafted link cannot cause type confusion.
+const str = (v: QueryParam): string | undefined => (typeof v === 'string' ? v : undefined)
+
+const GET_QUERY_PARAMS = [
+  'state',
+  'format',
+  'download',
+  'certificateId',
+  'customerName',
+  'tribalNation',
+  'enrollmentId',
+  'deliveryAddress',
+  'carrierDeliveryMethod',
+  'signatureHash',
+  'signedAt',
+  'expiresAt',
+] as const
+
+function repeatedQueryParams(query: NextApiRequest['query'], names: readonly string[]): string[] {
+  return names.filter((name) => Array.isArray(query[name]))
+}
+
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   res.setHeader('Cache-Control', 'no-store')
   if (!(await isAdminSession(req))) {
@@ -15,39 +40,45 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 
   if (req.method === 'GET') {
-    const {
-      state,
-      format,
-      download,
-      certificateId,
-      customerName,
-      tribalNation,
-      enrollmentId,
-      deliveryAddress,
-      carrierDeliveryMethod,
-      signatureHash,
-      signedAt,
-      expiresAt,
-    } = req.query
+    const repeated = repeatedQueryParams(req.query, GET_QUERY_PARAMS)
+    if (repeated.length > 0) {
+      return res.status(400).json({
+        success: false,
+        error: `Invalid query parameter: ${repeated.join(', ')} must be a single string value.`,
+      })
+    }
 
-    const targetState = (state as string) || 'US'
+    const state = str(req.query.state)
+    const format = str(req.query.format)
+    const download = str(req.query.download)
+    const certificateId = str(req.query.certificateId)
+    const customerName = str(req.query.customerName)
+    const tribalNation = str(req.query.tribalNation)
+    const enrollmentId = str(req.query.enrollmentId)
+    const deliveryAddress = str(req.query.deliveryAddress)
+    const carrierDeliveryMethod = str(req.query.carrierDeliveryMethod)
+    const signatureHash = str(req.query.signatureHash)
+    const signedAt = str(req.query.signedAt)
+    const expiresAt = str(req.query.expiresAt)
+
+    const targetState = state || 'US'
     const formType = getRequiredCertificateType(targetState)
     const statutoryNotice = getCertificateStatutoryNotice(formType)
 
     // PDF generation & download mode
     if (format === 'pdf' || download === 'pdf') {
       try {
-        const certId = (certificateId as string) || `CERT-${formType}-${Date.now().toString(36).toUpperCase()}`
-        const memberName = (customerName as string) || 'Verified Tribal Member'
-        const nation = (tribalNation as string) || 'Federally Recognized Tribal Nation'
-        const rawId = (enrollmentId as string) || '••••Verified'
+        const certId = certificateId || `CERT-${formType}-${Date.now().toString(36).toUpperCase()}`
+        const memberName = customerName || 'Verified Tribal Member'
+        const nation = tribalNation || 'Federally Recognized Tribal Nation'
+        const rawId = enrollmentId || '••••Verified'
         const maskedId = rawId.length > 4 && !rawId.startsWith('••') ? `••••${rawId.slice(-4)}` : rawId
-        const address = (deliveryAddress as string) || `On-Reservation Delivery Address, ${targetState}`
-        const carrier = (carrierDeliveryMethod as string) || 'COMMON_CARRIER'
-        const sigHash = (signatureHash as string) || 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'
-        const signDate = (signedAt as string) || new Date().toISOString()
+        const address = deliveryAddress || `On-Reservation Delivery Address, ${targetState}`
+        const carrier = carrierDeliveryMethod || 'COMMON_CARRIER'
+        const sigHash = signatureHash || 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'
+        const signDate = signedAt || new Date().toISOString()
         const expDate =
-          (expiresAt as string) ||
+          expiresAt ||
           new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString()
 
         const pdfBytes = buildCertificatePdf({
@@ -119,7 +150,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       })
 
       // If format=pdf requested on POST, return downloadable PDF directly
-      if (req.query.format === 'pdf' || body.format === 'pdf') {
+      if (str(req.query.format) === 'pdf' || body.format === 'pdf') {
         const pdfBytes = buildCertificatePdf({
           certificateId: certRecord.id,
           formType: certRecord.formType,
