@@ -271,7 +271,8 @@ export function TribalVerificationModal({
           target &&
           target.protocol === 'https:' &&
           (target.hostname === 'verify.stripe.com' ||
-            target.hostname.endsWith('withpersona.com'))
+            target.hostname === 'withpersona.com' ||
+            target.hostname.endsWith('.withpersona.com'))
         ) {
           window.location.assign(target.toString())
           return

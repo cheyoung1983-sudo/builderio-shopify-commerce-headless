@@ -33,14 +33,14 @@ export async function getStaticProps({
     const collection = await getCollection(shopifyConfig, {
       handle: params?.handle,
     }).catch((err) => {
-      console.error(`[pages/collection] Error fetching collection for handle "${params?.handle}":`, err)
+      console.error('[pages/collection] Error fetching collection for handle:', String(params?.handle), err)
       return null
     })
 
     const page = await resolveBuilderContent(builderModel, locale, {
       collectionHandle: params?.handle,
     }).catch((err) => {
-      console.error(`[pages/collection] Error resolving builder content for handle "${params?.handle}":`, err)
+      console.error('[pages/collection] Error resolving builder content for handle:', String(params?.handle), err)
       return null
     })
 
@@ -65,7 +65,7 @@ export async function getStaticProps({
       },
     }
   } catch (error) {
-    console.error(`[pages/collection] Unexpected error in getStaticProps for handle "${params?.handle}":`, error)
+    console.error('[pages/collection] Unexpected error in getStaticProps for handle:', String(params?.handle), error)
     return {
       notFound: true,
       revalidate: 30,

@@ -1,6 +1,8 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
 import formidable from 'formidable'
 import fs from 'fs'
+import os from 'os'
+import path from 'path'
 import FormData from 'form-data'
 
 export const config = {
@@ -19,7 +21,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(400).json({ ok: false, error: 'ELEVENLABS_API_KEY is not configured in environment.' })
   }
 
-  const form = formidable({ multiples: false })
+  const uploadDir = os.tmpdir()
+  const form = formidable({ multiples: false, uploadDir, maxFileSize: 25 * 1024 * 1024 })
 
   form.parse(req, async (err: any, fields: formidable.Fields, files: formidable.Files) => {
     if (err) {
@@ -40,7 +43,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       const fileField = files.file
       const fileObj = Array.isArray(fileField) ? fileField[0] : fileField
       if (fileObj && fileObj.filepath) {
-        const fileStream = fs.createReadStream(fileObj.filepath)
+        // Defense in depth: only read files formidable wrote into uploadDir.
+        const resolvedPath = path.resolve(fileObj.filepath)
+        if (!resolvedPath.startsWith(path.resolve(uploadDir) + path.sep)) {
+          return res.status(400).json({ ok: false, error: 'Invalid upload' })
+        }
+        const fileStream = fs.createReadStream(resolvedPath)
         formData.append('file', fileStream, fileObj.originalFilename || 'audio.mp3')
       }
 

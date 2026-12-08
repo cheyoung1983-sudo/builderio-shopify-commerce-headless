@@ -169,7 +169,7 @@ function listMergedLocalBranches() {
   const result = run('git', ['branch', '--merged', 'main'])
   return (result.stdout || '')
     .split('\n')
-    .map((line) => line.replace('*', '').trim())
+    .map((line) => line.replace(/^\*\s*/, '').trim())
     .filter(Boolean)
     .filter((name) => !PROTECTED_BRANCHES.has(name))
 }

@@ -39,8 +39,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       codeChallenge,
     })
 
-    const isSecure = process.env.NODE_ENV === 'production'
-    const cookieOptions = `Path=/; HttpOnly; SameSite=Lax; Max-Age=600${isSecure ? '; Secure' : ''}`
+    const cookieOptions = `Path=/; HttpOnly; SameSite=Lax; Max-Age=600; Secure`
 
     res.setHeader('Set-Cookie', [
       `shopify_pkce_verifier=${codeVerifier}; ${cookieOptions}`,
