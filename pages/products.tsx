@@ -158,6 +158,7 @@ export default function ProductsPage({
           initialQuery={qParam}
           initialCategory={categoryParam}
           onSearchChange={handleSearchChange}
+          appleFirst
         />
       </main>
     </>

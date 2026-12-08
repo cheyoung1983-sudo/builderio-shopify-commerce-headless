@@ -45,6 +45,7 @@ import { CartContext } from '../../context/CartContext'
 import { useQuickView } from '../../context/QuickViewContext'
 import { useDeviceCompatibility } from '../../context/DeviceCompatibilityContext'
 import { Breadcrumbs, BreadcrumbItem } from '../common/Breadcrumbs'
+import { sortAppleFirst } from '../../lib/sort-apple-first'
 
 export interface ProductGridProps {
   /** Optional pre-fetched products (e.g. from getStaticProps / getServerSideProps) */
@@ -77,6 +78,12 @@ export interface ProductGridProps {
   showBreadcrumbs?: boolean
   /** Explicit loading state override for external controllers */
   isLoading?: boolean
+  /**
+   * When true, the default ("relevance") order with no search text lists Apple
+   * products first. Explicit sorts and searches are never reordered. Display
+   * order only. Default: false.
+   */
+  appleFirst?: boolean
 }
 
 export type ShopifySortOption =
@@ -156,6 +163,7 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
   breadcrumbs,
   showBreadcrumbs = false,
   isLoading,
+  appleFirst = false,
 }) => {
   const [baseProducts, setBaseProducts] = useState<ShopifyProductNode[]>(initialProducts || [])
   const [products, setProducts] = useState<ShopifyProductNode[]>(initialProducts || [])
@@ -513,6 +521,12 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
         result.sort((a, b) => b.title.localeCompare(a.title))
         break
       case 'relevance':
+        // Default order only (no explicit sort, no search text): Apple first,
+        // otherwise preserve the server-side Storefront API order.
+        if (appleFirst && !searchQuery.trim()) {
+          result = sortAppleFirst(result)
+        }
+        break
       case 'best-selling':
       default:
         // Preserves server-side Storefront API ranking
@@ -520,7 +534,7 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
     }
 
     return result
-  }, [products, selectedTag, sortBy, filters, hasActiveFilter, selectedModel, isCompatible])
+  }, [products, selectedTag, sortBy, filters, hasActiveFilter, selectedModel, isCompatible, appleFirst, searchQuery])
 
   // Format currency
   const formatPrice = useCallback((amount?: string, currencyCode: string = 'USD') => {

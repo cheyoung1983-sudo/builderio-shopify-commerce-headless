@@ -141,6 +141,7 @@ export default function Homepage({
             title="Featured Repairs & Replacement Parts"
             subtitle="Explore our mail-in repair services and replacement assemblies."
             showControls
+            appleFirst
           />
         </section>
         <FAQAccordion
