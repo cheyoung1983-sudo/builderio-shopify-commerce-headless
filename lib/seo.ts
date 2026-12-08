@@ -84,15 +84,62 @@ export const DEFAULT_TITLE =
 export const DEFAULT_DESCRIPTION =
   'Shop premium OEM and LCD replacement screens and repair components for smartphones and tablets with fast shipping and expert support.'
 
+/** Canonical public origin. The apex domain 308-redirects to www. */
+export const CANONICAL_SITE_URL = 'https://www.displaycellpros.com'
+
+/**
+ * Rewrites apex displaycellpros.com URLs (http or https) to the www origin so
+ * canonical and og:url always point at the host that serves the page.
+ * Other hosts (preview deployments, checkout subdomain) are left unchanged.
+ */
+export function toCanonicalHost(url: string): string {
+  return url.replace(
+    /^(https?:\/\/)displaycellpros\.com(?=\/|$|[?#])/i,
+    'https://www.displaycellpros.com'
+  )
+}
+
 export function getBaseUrl(): string {
   const envUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.SITE_URL
   if (envUrl) {
     const trimmed = envUrl.trim()
-    return trimmed.startsWith('http://') || trimmed.startsWith('https://')
-      ? trimmed.replace(/\/$/, '')
-      : `https://${trimmed.replace(/\/$/, '')}`
+    const withProtocol =
+      trimmed.startsWith('http://') || trimmed.startsWith('https://')
+        ? trimmed.replace(/\/$/, '')
+        : `https://${trimmed.replace(/\/$/, '')}`
+    return toCanonicalHost(withProtocol)
   }
-  return 'https://www.displaycellpros.com'
+  return CANONICAL_SITE_URL
+}
+
+/**
+ * Absolute www URL for a site path, matching the canonical link format used by
+ * the site (no trailing slash on the home page, query string and hash removed).
+ */
+export function buildCanonicalUrl(path?: string | null): string {
+  // Always the public www origin, even on preview deployments, so og:url
+  // matches the production canonical.
+  const base = CANONICAL_SITE_URL
+  let cleanPath = (path || '/').split('#')[0].split('?')[0]
+  // Accept absolute URLs (e.g. an explicit canonical prop) and keep only the path.
+  const absolute = cleanPath.match(/^https?:\/\/[^/]+(\/.*)?$/i)
+  if (absolute) cleanPath = absolute[1] || '/'
+  if (!cleanPath.startsWith('/')) cleanPath = `/${cleanPath}`
+  if (cleanPath === '/') return base
+  return `${base}${cleanPath.replace(/\/+$/, '')}`
+}
+
+/** Brand spellings already used in titles; a title containing one gets no extra suffix. */
+const BRAND_IN_TITLE = /display\s*(?:&amp;|&)\s*cell\s*pros|displaycellpros/i
+
+/** Appends " | DisplayCellPros" unless the title already carries the brand. */
+export function withSiteNameSuffix(title: string, siteName: string = DEFAULT_SITE_NAME): string {
+  const trimmed = (title || '').trim()
+  if (!trimmed) return siteName
+  if (BRAND_IN_TITLE.test(trimmed) || trimmed.toLowerCase().includes(siteName.toLowerCase())) {
+    return trimmed
+  }
+  return `${trimmed} | ${siteName}`
 }
 
 /**
@@ -105,10 +152,16 @@ export function cleanMetaDescription(
   if (!text) return DEFAULT_DESCRIPTION
   const cleaned = text
     .replace(/<[^>]*>/gm, ' ')
+    .replace(/&nbsp;/gi, ' ')
     .replace(/\s+/g, ' ')
     .trim()
   if (cleaned.length <= maxLength) return cleaned
-  return cleaned.slice(0, maxLength - 1).trimEnd() + '…'
+  // Cut on a word boundary so the description doesn't end mid-word.
+  const slice = cleaned.slice(0, maxLength - 1)
+  const lastSpace = slice.lastIndexOf(' ')
+  const cut = (lastSpace >= Math.floor(maxLength * 0.6) ? slice.slice(0, lastSpace) : slice)
+    .replace(/[\s,;:.!?\-–—]+$/, '')
+  return cut + '…'
 }
 
 export function generateBreadcrumbJsonLd(
@@ -116,7 +169,7 @@ export function generateBreadcrumbJsonLd(
   siteUrl?: string,
   fallbackUrl?: string
 ) {
-  const baseUrl = siteUrl || getBaseUrl()
+  const baseUrl = toCanonicalHost(siteUrl || getBaseUrl())
   return {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -139,18 +192,22 @@ export function generateBreadcrumbJsonLd(
 
 export function generateProductSeo(product: any, siteUrl?: string) {
   if (!product) return {}
-  const baseUrl = siteUrl || getBaseUrl()
+  const baseUrl = toCanonicalHost(siteUrl || getBaseUrl())
   const rawTitle = product.seo?.title || product.title || 'Product'
-  const title = rawTitle.includes('DisplayCellPros')
-    ? rawTitle
-    : `${rawTitle} | DisplayCellPros`
+  const title = withSiteNameSuffix(rawTitle)
 
   const rawDescription =
     product.seo?.description ||
     product.description ||
     product.descriptionHtml ||
     ''
-  const description = cleanMetaDescription(rawDescription, 158)
+  const description = cleanMetaDescription(
+    rawDescription ||
+      (product.title
+        ? `${product.title} from Display & Cell Pros, a veteran-owned repair shop in Spokane, WA.`
+        : ''),
+    155
+  )
 
   // Resolve best image across Shopify schema variants
   const image =
@@ -286,14 +343,12 @@ export function generatePageSeo(
   customPath?: string
 ) {
   if (!page) return {}
-  const baseUrl = siteUrl || getBaseUrl()
+  const baseUrl = toCanonicalHost(siteUrl || getBaseUrl())
   const pageData = page.data || {}
 
   const rawTitle =
     pageData.title || pageData.metaTitle || page.name || DEFAULT_TITLE
-  const title = rawTitle.includes('DisplayCellPros')
-    ? rawTitle
-    : `${rawTitle} | DisplayCellPros`
+  const title = withSiteNameSuffix(rawTitle)
 
   const description = cleanMetaDescription(
     pageData.description || pageData.metaDescription || pageData.subtitle,
@@ -356,17 +411,16 @@ export function generatePageSeo(
 
 export function generateCollectionSeo(collection: any, siteUrl?: string) {
   if (!collection) return {}
-  const baseUrl = siteUrl || getBaseUrl()
-  const rawTitle = collection.title
-    ? `${collection.title} | DisplayCellPros`
-    : 'Collection | DisplayCellPros'
-  const title = rawTitle.includes('DisplayCellPros')
-    ? rawTitle
-    : `${rawTitle} | DisplayCellPros`
+  const baseUrl = toCanonicalHost(siteUrl || getBaseUrl())
+  const rawTitle = collection.seo?.title || collection.title || 'Collection'
+  const title = withSiteNameSuffix(rawTitle)
   const description = cleanMetaDescription(
-    collection.description ||
-      'Browse our curated collection of professional replacement screens and repair components.',
-    158
+    collection.seo?.description ||
+      collection.description ||
+      (collection.title
+        ? `${collection.title} from Display & Cell Pros, a veteran-owned repair shop in Spokane, WA.`
+        : 'Browse our curated collection of professional replacement screens and repair components.'),
+    155
   )
   const image =
     collection.image?.src || collection.image?.url || DEFAULT_OG_IMAGE
@@ -469,12 +523,10 @@ export function constructMetadata({
   publishedTime,
   authors,
 }: MetadataOptions = {}): NextMetadata {
-  const baseUrl = getBaseUrl()
-  const resolvedTitle = title.includes(DEFAULT_SITE_NAME)
-    ? title
-    : `${title} | ${DEFAULT_SITE_NAME}`
+  const baseUrl = toCanonicalHost(getBaseUrl())
+  const resolvedTitle = withSiteNameSuffix(title)
   const resolvedDescription = cleanMetaDescription(description, 160)
-  const resolvedUrl = canonical || url || baseUrl
+  const resolvedUrl = toCanonicalHost(canonical || url || baseUrl)
 
   const keywordsArray = Array.isArray(keywords)
     ? keywords
@@ -538,12 +590,10 @@ export function generateProductMetadata(
   siteUrl?: string
 ): NextMetadata {
   if (!product) return constructMetadata()
-  const baseUrl = siteUrl || getBaseUrl()
+  const baseUrl = toCanonicalHost(siteUrl || getBaseUrl())
 
   const rawTitle = product.seo?.title || product.title || 'Product'
-  const title = rawTitle.includes(DEFAULT_SITE_NAME)
-    ? rawTitle
-    : `${rawTitle} | ${DEFAULT_SITE_NAME}`
+  const title = withSiteNameSuffix(rawTitle)
 
   const rawDesc =
     product.seo?.description ||
@@ -640,14 +690,10 @@ export function generateCollectionMetadata(
   siteUrl?: string
 ): NextMetadata {
   if (!collection) return constructMetadata()
-  const baseUrl = siteUrl || getBaseUrl()
+  const baseUrl = toCanonicalHost(siteUrl || getBaseUrl())
 
-  const rawTitle = collection.title
-    ? `${collection.title} | ${DEFAULT_SITE_NAME}`
-    : `Collection | ${DEFAULT_SITE_NAME}`
-  const title = rawTitle.includes(DEFAULT_SITE_NAME)
-    ? rawTitle
-    : `${rawTitle} | ${DEFAULT_SITE_NAME}`
+  const rawTitle = collection.seo?.title || collection.title || 'Collection'
+  const title = withSiteNameSuffix(rawTitle)
 
   const description = cleanMetaDescription(
     collection.description ||

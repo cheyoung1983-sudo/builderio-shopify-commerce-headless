@@ -78,7 +78,7 @@ export default function AccountPage({ customer, loginError, tribalMode }: Accoun
     <>
       <Head>
         <title>Customer Account & Order History | DisplayCellPros</title>
-        <meta
+        <meta key="description"
           name="description"
           content="View your verified DisplayCellPros purchase history, order statuses, and live courier tracking."
         />

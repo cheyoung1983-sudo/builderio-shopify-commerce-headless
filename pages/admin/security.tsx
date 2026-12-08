@@ -9,7 +9,7 @@ export default function AdminSecurityPage() {
       <Head>
         <title>Security Dashboard | Admin</title>
         <meta name="robots" key="robots" content="noindex, nofollow" />
-        <meta
+        <meta key="description"
           name="description"
           content="API Security Dashboard for monitoring rate limit violations, CORS errors, and threat events."
         />

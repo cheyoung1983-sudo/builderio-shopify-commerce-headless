@@ -18,7 +18,7 @@ export default function TribalAuditAdminPage() {
       <Head>
         <title>Tribal Verification Audit Dashboard | Display &amp; Cell Pros</title>
         <meta name="robots" key="robots" content="noindex, nofollow" />
-        <meta
+        <meta key="description"
           name="description"
           content="Owner control panel for Display &amp; Cell Pros to audit, approve, or deny tribal member verification requests."
         />

@@ -75,7 +75,7 @@ export default function TextToSpeechPage() {
     <div className="min-h-screen bg-slate-950 text-slate-100 font-sans">
       <Head>
         <title>Text-to-Speech Generation | ElevenLabs</title>
-        <meta name="description" content="Generate and download speech as WAV or MP3 from text using ElevenLabs models." />
+        <meta key="description" name="description" content="Generate and download speech as WAV or MP3 from text using ElevenLabs models." />
       </Head>
 
       {/* Header */}
