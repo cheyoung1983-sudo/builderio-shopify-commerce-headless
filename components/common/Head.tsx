@@ -1,6 +1,8 @@
 import { FC } from 'react'
 import NextHead from 'next/head'
 import { DefaultSeo } from 'next-seo'
+import { useSafeRouter } from '@lib/hooks/useSafeRouter'
+import { buildCanonicalUrl } from '@lib/seo'
 
 /** Robots value used on every page that doesn't set its own. */
 export const DEFAULT_ROBOTS = 'index,follow'
@@ -26,6 +28,11 @@ export const DEFAULT_ROBOTS = 'index,follow'
  *    that set nothing keep index,follow.
  */
 const Head: FC<{ seoInfo: any; robots?: string }> = ({ seoInfo, robots }) => {
+  const router = useSafeRouter()
+  // Site-wide default og:url = the www canonical URL of the current page.
+  // Keyed "og:url" so it replaces DefaultSeo's og:url (config/seo.json used the
+  // apex domain), and any later page-level og:url with the same key replaces it.
+  const defaultOgUrl = buildCanonicalUrl(router.asPath || '/')
   return (
     <>
       <DefaultSeo {...seoInfo} />
@@ -35,6 +42,7 @@ const Head: FC<{ seoInfo: any; robots?: string }> = ({ seoInfo, robots }) => {
         {/* (2) Default robots, overridable by any page-level robots tag. Keep un-keyed. */}
         <meta name="robots" content={robots || DEFAULT_ROBOTS} />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta key="og:url" property="og:url" content={defaultOgUrl} />
         <link
           rel="manifest"
           href="/site.webmanifest"

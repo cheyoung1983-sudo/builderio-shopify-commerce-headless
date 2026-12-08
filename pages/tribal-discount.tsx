@@ -48,12 +48,12 @@ export default function TribalDiscountPage({ mode, signedIn, customerEmail }: Tr
     <>
       <Head>
         <title>Tribal Member 20% Discount | How Verification Works | DisplayCellPros</title>
-        <meta
+        <meta key="description"
           name="description"
           content="A fixed 20% discount on screen repairs for enrolled members of any USA federally recognized tribe, applied automatically at checkout. Battery replacements, iPad glass, and camera lens repairs are full price."
         />
-        <meta property="og:title" content="Tribal Member 20% Discount | DisplayCellPros" />
-        <meta
+        <meta key="og:title" property="og:title" content="Tribal Member 20% Discount | DisplayCellPros" />
+        <meta key="og:description"
           property="og:description"
           content="A fixed 20% discount on screen repairs for enrolled members of any USA federally recognized tribe, applied automatically at checkout."
         />

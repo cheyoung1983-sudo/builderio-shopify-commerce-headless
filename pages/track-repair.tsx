@@ -42,15 +42,15 @@ export default function TrackRepairPage({ authEnabled }: TrackRepairPageProps) {
           Track Repair Status | Live Smartphone &amp; Mail-In Progress |
           DisplayCellPros
         </title>
-        <meta
+        <meta key="description"
           name="description"
           content="Check real-time repair progress for your smartphone or tablet. Dual-factor verified status with Repair Request ID (RMS#) and email address."
         />
-        <meta
+        <meta key="og:title"
           property="og:title"
           content="Track Repair Status | DisplayCellPros"
         />
-        <meta
+        <meta key="og:description"
           property="og:description"
           content="Track bench diagnostics, quality assurance testing, and outbound reverse logistics for your DisplayCellPros mail-in repair."
         />

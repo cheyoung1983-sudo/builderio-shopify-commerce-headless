@@ -97,7 +97,7 @@ export default function TranscriptDemoPage() {
     <div className="min-h-screen bg-slate-950 text-slate-100 py-10 px-4 sm:px-6 lg:px-8 font-sans">
       <Head>
         <title>Post-Call Transcript Viewer | DisplayCellPros</title>
-        <meta
+        <meta key="description"
           name="description"
           content="Inspect ElevenLabs post-call transcriptions with detailed message modal view."
         />

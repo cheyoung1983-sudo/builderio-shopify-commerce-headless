@@ -39,15 +39,15 @@ export default function OrderTrackingPage() {
     <>
       <Head>
         <title>Track Order &amp; Repair Status | DisplayCellPros</title>
-        <meta
+        <meta key="description"
           name="description"
           content="Track your DisplayCellPros parts shipment or live mail-in repair cleanroom diagnostics in real-time."
         />
-        <meta
+        <meta key="og:title"
           property="og:title"
           content="Track Order & Repair Status | DisplayCellPros"
         />
-        <meta
+        <meta key="og:description"
           property="og:description"
           content="Track parts shipments or real-time mail-in repair status from DisplayCellPros cleanroom facility."
         />

@@ -17,6 +17,9 @@ function runSeoScript(testFnBody) {
       generateCollectionSeo,
       generateBreadcrumbJsonLd,
       getBaseUrl,
+      toCanonicalHost,
+      buildCanonicalUrl,
+      withSiteNameSuffix,
     } = seoMod
 
     ${testFnBody}
@@ -50,7 +53,7 @@ describe('SEO & Next.js Metadata Generator Suite', () => {
 
     expect(result.overriddenMeta.title).toBe('Screen Repair Toolkits | DisplayCellPros')
     expect(result.overriddenMeta.description).toBe('Shop precision smartphone repair toolkits.')
-    expect(result.overriddenMeta.alternates.canonical).toBe('https://displaycellpros.com/tools')
+    expect(result.overriddenMeta.alternates.canonical).toBe('https://www.displaycellpros.com/tools')
     expect(result.overriddenMeta.robots.index).toBe(false)
   })
 
@@ -149,5 +152,39 @@ describe('SEO & Next.js Metadata Generator Suite', () => {
     const breadcrumbSchema = result.jsonLd.find((item) => item['@type'] === 'BreadcrumbList')
     expect(breadcrumbSchema).toBeDefined()
     expect(breadcrumbSchema.itemListElement.length).toBeGreaterThanOrEqual(2)
+  })
+})
+
+describe('SEO canonical host and title helpers', () => {
+  test('apex URLs are rewritten to www; other hosts untouched', () => {
+    const result = runSeoScript(`
+      console.log(JSON.stringify({
+        apex: toCanonicalHostSafe('https://displaycellpros.com/products'),
+        apexHttp: toCanonicalHostSafe('http://displaycellpros.com'),
+        www: toCanonicalHostSafe('https://www.displaycellpros.com/products'),
+        checkout: toCanonicalHostSafe('https://checkout.displaycellpros.com/cart'),
+        home: buildCanonicalUrlSafe('/'),
+        product: buildCanonicalUrlSafe('/product/oled-screen-replacement-for-iphone-13?variant=1'),
+        absolute: buildCanonicalUrlSafe('https://displaycellpros.com/collection/apple-screen-repairs/'),
+        branded: withSiteNameSuffixSafe('OLED Screen Replacement for iPhone 13 | Display & Cell Pros'),
+        branded2: withSiteNameSuffixSafe('Apple Screen Repairs | DisplayCellPros'),
+        plain: withSiteNameSuffixSafe('Console Repairs'),
+        truncated: cleanMetaDescriptionSafe('Professional iPhone and iPad screen replacement services. Choose from OLED and LCD options across iPhone 12, 12 Mini, 12 Pro, 13, 14, 15 Pro, and more. All repairs include expert installation.', 155),
+      }))
+    `.replace(/(\w+)Safe\(/g, '$1(').replace('const {', 'const {'))
+    expect(result.apex).toBe('https://www.displaycellpros.com/products')
+    expect(result.apexHttp).toBe('https://www.displaycellpros.com')
+    expect(result.www).toBe('https://www.displaycellpros.com/products')
+    expect(result.checkout).toBe('https://checkout.displaycellpros.com/cart')
+    expect(result.home).toBe('https://www.displaycellpros.com')
+    expect(result.product).toBe('https://www.displaycellpros.com/product/oled-screen-replacement-for-iphone-13')
+    expect(result.absolute).toBe('https://www.displaycellpros.com/collection/apple-screen-repairs')
+    expect(result.branded).toBe('OLED Screen Replacement for iPhone 13 | Display & Cell Pros')
+    expect(result.branded2).toBe('Apple Screen Repairs | DisplayCellPros')
+    expect(result.plain).toBe('Console Repairs | DisplayCellPros')
+    expect(result.truncated.length).toBeLessThanOrEqual(155)
+    expect(result.truncated.endsWith('…')).toBe(true)
+    // Cut on a word boundary after "more", not mid-word ("All r…").
+    expect(result.truncated.endsWith('and more…')).toBe(true)
   })
 })
