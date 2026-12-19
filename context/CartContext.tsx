@@ -18,6 +18,7 @@ import {
   updateStorefrontCartLines,
   removeStorefrontCartLines,
   updateStorefrontCartNote,
+  updateStorefrontCartAttributes,
   ShopifyProductNode,
   ShopifyVariantNode,
   ShopifyImageNode,
@@ -25,6 +26,11 @@ import {
 import { useToast } from './ToastContext'
 import { reconcileCart, remoteLinesFromCart, sanitizeAttributes } from '../lib/cart-reconcile'
 import { isShopPaused, SHOP_PAUSED_MESSAGE, SHOP_PAUSED_TITLE } from '../lib/maintenance-client'
+import {
+  saveAddressToCart,
+  validateAddress,
+  type PrecheckoutAddress,
+} from '../lib/precheckout-address'
 
 // ---------------------------------------------------------------------------
 // Types & Interfaces
@@ -188,8 +194,13 @@ export interface CartContextValue {
   setCartNote: (note: string) => Promise<void>
   /** Forces a refresh and reconciliation with Shopify Storefront API */
   refreshCart: () => Promise<void>
-  /** Redirects the browser to the live Shopify checkout */
-  proceedToCheckout: () => Promise<void>
+  /**
+   * Redirects the browser to the live Shopify checkout. Requires the physical
+   * street address collected in the bag; it is saved to the Shopify cart
+   * (attributes + note) before navigating. Resolves false (and does not
+   * navigate) when the address is missing/invalid or saving fails.
+   */
+  proceedToCheckout: (address?: PrecheckoutAddress | null) => Promise<boolean>
   /** Checks if a variant is already in the shopping bag */
   isItemInCart: (variantId: string) => boolean
   /** Returns the quantity of a specific variant in the shopping bag */
@@ -945,28 +956,64 @@ export const CartProvider: React.FC<CartProviderProps> = ({
    * Waits for pending syncs, reconciles once more, and redirects to the
    * checkoutUrl from that latest Shopify response (never a cached URL).
    */
-  const proceedToCheckout = useCallback(async () => {
-    if (typeof window === 'undefined') return
-    if (isShopPaused()) {
+  const proceedToCheckout = useCallback(
+    async (address?: PrecheckoutAddress | null): Promise<boolean> => {
+      if (typeof window === 'undefined') return false
+      if (isShopPaused()) {
+        triggerNotification({
+          type: 'error',
+          title: SHOP_PAUSED_TITLE,
+          message: SHOP_PAUSED_MESSAGE,
+        })
+        return false
+      }
+      if (itemsRef.current.length === 0) return false
+      // Physical street address is required before Shopify Checkout.
+      const checked = validateAddress(address)
+      if (!address || !checked.valid) {
+        triggerNotification({
+          type: 'error',
+          title: 'Address required',
+          message: 'Please enter your complete physical street address before checkout.',
+        })
+        return false
+      }
+      const reconciledUrl = await enqueueReconcile()
+      const cartId = cartIdRef.current
+      if (!reconciledUrl || !cartId) {
+        triggerNotification({
+          type: 'error',
+          title: 'Checkout unavailable',
+          message: 'We could not prepare checkout. Please try again.',
+        })
+        return false
+      }
+      // Save the address on the Shopify cart. Must succeed before navigating.
+      const saved = await saveAddressToCart(
+        {
+          fetchCart: fetchStorefrontCart,
+          updateAttributes: updateStorefrontCartAttributes,
+          updateNote: updateStorefrontCartNote,
+        },
+        cartId,
+        checked.address
+      )
+      const url = saved.ok ? saved.checkoutUrl || reconciledUrl : null
+      if (saved.ok && url) {
+        window.location.href = url
+        return true
+      }
+      if (!saved.ok) console.warn('[CartContext] Could not save checkout address:', saved.reason)
       triggerNotification({
         type: 'error',
-        title: SHOP_PAUSED_TITLE,
-        message: SHOP_PAUSED_MESSAGE,
+        title: 'Address not saved',
+        message:
+          'We could not save your address for checkout. Please check your connection and try again.',
       })
-      return
-    }
-    if (itemsRef.current.length === 0) return
-    const url = await enqueueReconcile()
-    if (url) {
-      window.location.href = url
-    } else {
-      triggerNotification({
-        type: 'error',
-        title: 'Checkout unavailable',
-        message: 'We could not prepare checkout. Please try again.',
-      })
-    }
-  }, [enqueueReconcile, triggerNotification])
+      return false
+    },
+    [enqueueReconcile, triggerNotification]
+  )
 
   // Context value object
   const value = useMemo<CartContextValue>(

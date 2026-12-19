@@ -1255,6 +1255,22 @@ export const CART_NOTE_UPDATE_MUTATION = /* GraphQL */ `
   }
 `
 
+export const CART_ATTRIBUTES_UPDATE_MUTATION = /* GraphQL */ `
+  ${CART_FRAGMENT}
+  mutation cartAttributesUpdate($cartId: ID!, $attributes: [AttributeInput!]!) {
+    cartAttributesUpdate(cartId: $cartId, attributes: $attributes) {
+      cart {
+        ...CartFragment
+      }
+      userErrors {
+        code
+        field
+        message
+      }
+    }
+  }
+`
+
 export const CART_LINES_REMOVE_MUTATION = /* GraphQL */ `
   ${CART_FRAGMENT}
   mutation cartLinesRemove($cartId: ID!, $lineIds: [ID!]!) {
@@ -1723,6 +1739,20 @@ export async function updateStorefrontCartNote(cartId: string, note: string) {
 }
 
 /**
+ * Replaces the cart attributes (shown as Note Attributes on the Shopify order).
+ * Callers must pass the full merged list, since this replaces existing attributes.
+ */
+export async function updateStorefrontCartAttributes(
+  cartId: string,
+  attributes: Array<{ key: string; value: string }>
+) {
+  return storefrontFetch<{ cartAttributesUpdate: any }>({
+    query: CART_ATTRIBUTES_UPDATE_MUTATION,
+    variables: { cartId, attributes },
+  })
+}
+
+/**
  * Adds lines to an existing cart
  */
 export async function addStorefrontCartLines(
@@ -1793,6 +1823,7 @@ export const shopifyStorefront = {
   updateCartLines: updateStorefrontCartLines,
   removeCartLines: removeStorefrontCartLines,
   updateCartNote: updateStorefrontCartNote,
+  updateCartAttributes: updateStorefrontCartAttributes,
 }
 
 export default shopifyStorefront

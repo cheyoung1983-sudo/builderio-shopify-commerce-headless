@@ -1,5 +1,5 @@
 import React from 'react'
-import { Box, jsx, Text, Card, Grid, Divider, NavLink } from 'theme-ui'
+import { Box, jsx, Text, Card, Grid, Divider } from 'theme-ui'
 import { FC, useEffect, useState } from 'react'
 import { Bag } from '@components/icons'
 import { useCart as useModernCart } from '../../../context/CartContext'
@@ -9,6 +9,7 @@ import { BuilderComponent, builder } from '@builder.io/react'
 import builderConfig from '@config/builder'
 import env from '@config/env'
 import FreeShippingProgressBar from '../FreeShippingProgressBar'
+import PrecheckoutAddressForm from '../PrecheckoutAddressForm'
 
 const CartSidebarView: FC = () => {
   const modernCart = useModernCart()
@@ -156,34 +157,7 @@ const CartSidebarView: FC = () => {
           {cartUpsell && builderConfig.cartUpsellModel && (
             <BuilderComponent content={cartUpsell} model={builderConfig.cartUpsellModel} />
           )}
-          {!isEmpty && (
-            <NavLink
-              as="button"
-              type="button"
-              onClick={() => modernCart?.proceedToCheckout?.()}
-              variant="nav"
-              sx={{
-                width: '100%',
-                boxSizing: 'border-box',
-                mx: 0,
-                my: 2,
-                p: 3,
-                textAlign: 'center',
-                bg: '#059669',
-                color: '#ffffff',
-                fontWeight: 700,
-                borderRadius: 8,
-                textDecoration: 'none',
-                transition: 'background-color 0.15s ease',
-                '&:hover': {
-                  bg: '#047857',
-                  color: '#ffffff',
-                },
-              }}
-            >
-              Proceed to Checkout
-            </NavLink>
-          )}
+          {!isEmpty && <PrecheckoutAddressForm />}
         </>
       )}
     </Box>
