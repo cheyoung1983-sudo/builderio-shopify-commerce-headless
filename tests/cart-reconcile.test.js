@@ -101,15 +101,19 @@ describe('source wiring', () => {
     expect(src).toMatch(/modernCart\?\.totalQuantity \|\| 0/)
   })
   test('B: drawer and /cart checkout go through proceedToCheckout, not a cached href', () => {
-    for (const f of ['components/cart/CartSidebarView/CartSidebarView.tsx']) {
+    for (const f of [
+      'components/cart/CartSidebarView/CartSidebarView.tsx',
+      'components/cart/PrecheckoutAddressForm/PrecheckoutAddressForm.tsx',
+    ]) {
       const src = read(f)
-      expect(src).toMatch(/proceedToCheckout/)
+      if (f.includes('CartSidebarView')) expect(src).toMatch(/PrecheckoutAddressForm/)
+      else expect(src).toMatch(/proceedToCheckout/)
       expect(src).not.toMatch(/href=\{checkoutUrl/)
     }
   })
   test('B: CartContext checkout awaits a reconcile and uses its checkoutUrl', () => {
     const src = read('context/CartContext.tsx')
-    expect(src).toMatch(/const url = await enqueueReconcile\(\)/)
+    expect(src).toMatch(/const reconciledUrl = await enqueueReconcile\(\)/)
     expect(src).not.toMatch(/window\.location\.href = checkoutUrl/)
   })
 })
