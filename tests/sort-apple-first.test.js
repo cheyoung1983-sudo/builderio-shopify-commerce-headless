@@ -104,7 +104,9 @@ describe('Apple-first wiring', () => {
   const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8')
 
   test('home and /products opt in; collection pages and Builder blocks do not', () => {
-    expect(read('pages/index.tsx')).toMatch(/<ProductGrid[\s\S]*?\bappleFirst\b[\s\S]*?\/>/)
+    // The homepage catalog band (components/home/LightCatalogGrid.tsx) renders the grid for pages/index.tsx.
+    expect(read('pages/index.tsx')).toContain('<HomeRedesign')
+    expect(read('components/home/LightCatalogGrid.tsx')).toMatch(/<ProductGrid[\s\S]*?\bappleFirst\b[\s\S]*?\/>/)
     expect(read('pages/products.tsx')).toMatch(/<ProductGrid[\s\S]*?\bappleFirst\b[\s\S]*?\/>/)
     expect(read('pages/collection/[handle].tsx')).not.toMatch(/appleFirst/)
     expect(read('pages/[...path].tsx')).not.toMatch(/appleFirst/)

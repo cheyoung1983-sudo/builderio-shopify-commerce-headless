@@ -57,7 +57,7 @@ const Layout: React.FC<{ pageProps: any; children: React.ReactNode }> = ({
       <CommerceProvider {...shopifyConfig}>
         <ManagedUIContext siteSettings={{}}>
           <Head seoInfo={seoConfig} />
-          <InnerLayout themeName="base">
+          <InnerLayout themeName="base" fullBleed={Boolean(pageProps?.fullBleed)}>
             {children}
           </InnerLayout>
         </ManagedUIContext>
@@ -73,7 +73,7 @@ const Layout: React.FC<{ pageProps: any; children: React.ReactNode }> = ({
             return (
               <ManagedUIContext siteSettings={{}}>
                 <Head seoInfo={seoConfig} />
-                <InnerLayout themeName="base">
+                <InnerLayout themeName="base" fullBleed={Boolean(pageProps?.fullBleed)}>
                   {children}
                 </InnerLayout>
               </ManagedUIContext>
@@ -88,6 +88,7 @@ const Layout: React.FC<{ pageProps: any; children: React.ReactNode }> = ({
               <InnerLayout
                 themeName={data?.theme || 'base'}
                 colorOverrides={colorOverrides}
+                fullBleed={Boolean(pageProps?.fullBleed)}
               >
                 {children}
               </InnerLayout>
@@ -109,7 +110,9 @@ const InnerLayout: React.FC<{
     secondary?: string
     muted?: string
   }
-}> = ({ themeName, children, colorOverrides }) => {
+  /** Full-width pages (homepage redesign) drop the horizontal page gutter so bands can run edge to edge. */
+  fullBleed?: boolean
+}> = ({ themeName, children, colorOverrides, fullBleed = false }) => {
   const selectedTheme =
     (themeName && themesMap[themeName]) ||
     themesMap.base ||
@@ -142,7 +145,7 @@ const InnerLayout: React.FC<{
                       margin: `0 auto`,
                       width: '100%',
                       maxWidth: '100%',
-                      px: { xs: 4, sm: 6, lg: 8 },
+                      px: fullBleed ? 0 : { xs: 4, sm: 6, lg: 8 },
                       minHeight: 800,
                     }}
                   >

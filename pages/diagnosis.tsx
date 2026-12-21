@@ -6,6 +6,9 @@ import { Breadcrumbs } from '../components/common/Breadcrumbs'
 import { VoiceNarrator } from '../components/voice/VoiceNarrator'
 import { BUSINESS_INFO } from '../lib/business-info'
 import { isOnSiteServiceOffered } from '../lib/launch-schedule'
+import { useRouter } from 'next/router'
+import { parseDiagnosisPrefill } from '../lib/diagnosis-prefill'
+import { OVERNIGHT_QUALIFIER } from '../lib/home-content'
 
 const TRIAGE_URL = 'https://triage.displaycellpros.com'
 const PAGE_URL = `${BUSINESS_INFO.url}/diagnosis`
@@ -32,6 +35,11 @@ const TIERS = [
 ]
 
 export default function DiagnosisPage() {
+  // Homepage CTAs link here as /diagnosis?brand=samsung&model=galaxy-s23&issue=screen (see lib/diagnosis-prefill.ts).
+  const router = useRouter()
+  const prefill = router.isReady ? parseDiagnosisPrefill(router.query) : null
+  const triageHref = prefill ? `${TRIAGE_URL}?device=${encodeURIComponent(prefill.deviceLabel)}` : TRIAGE_URL
+
   return (
     <>
       <Head>
@@ -75,6 +83,31 @@ export default function DiagnosisPage() {
         </header>
 
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 mt-10 space-y-8">
+          {prefill && (
+            <section
+              aria-labelledby="your-device"
+              data-testid="diagnosis-prefill"
+              className="rounded-xl border border-emerald-200 bg-emerald-50 p-5"
+            >
+              <h2 id="your-device" className="flex items-center gap-2 text-lg font-semibold text-emerald-950">
+                <Wrench className="w-5 h-5 text-emerald-700" aria-hidden="true" />
+                Your device: {prefill.deviceLabel}
+                {prefill.categoryName ? <span className="font-normal text-emerald-900"> · {prefill.categoryName}</span> : null}
+              </h2>
+              <p className="mt-2 text-sm text-emerald-900">
+                {prefill.brandName === 'Samsung'
+                  ? `Samsung screens and batteries are ${OVERNIGHT_QUALIFIER} from Wholesale Gadget Parts, so your part is waiting at our Spokane shop when your phone arrives. Start the diagnosis below and mention your model.`
+                  : 'Start the diagnosis below and mention your model so we can match the right part.'}
+              </p>
+              <a
+                href={triageHref}
+                className="mt-4 inline-flex items-center gap-2 rounded-md bg-emerald-700 px-5 py-3 font-semibold text-white transition hover:bg-emerald-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+              >
+                Start your diagnosis for {prefill.deviceLabel}
+                <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+              </a>
+            </section>
+          )}
           <section aria-labelledby="what-it-asks" className="rounded-xl bg-white border border-neutral-200 p-6">
             <h2 id="what-it-asks" className="flex items-center gap-2 text-xl font-semibold text-neutral-900">
               <ListChecks className="w-5 h-5 text-emerald-700" aria-hidden="true" />

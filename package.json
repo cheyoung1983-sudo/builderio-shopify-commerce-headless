@@ -115,6 +115,7 @@
     "drizzle-orm": "0.45.4",
     "firebase": "12.19.0",
     "form-data": "4.0.6",
+    "geist": "1.10.0",
     "js-cookie": "3.0.7",
     "lucide-react": "1.45.0",
     "motion": "13.5.1",

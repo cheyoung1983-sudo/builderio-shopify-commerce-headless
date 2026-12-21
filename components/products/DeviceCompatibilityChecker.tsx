@@ -28,6 +28,8 @@ export interface DeviceCompatibilityCheckerProps {
   onDeviceSelected?: (model: DeviceModel, category?: PartCategory | null) => void
   onClear?: () => void
   compact?: boolean
+  /** 'dark' restyles the checker for the homepage midnight-navy band (scoped CSS, see styles/globals.css). */
+  variant?: 'light' | 'dark'
 }
 
 export const DeviceCompatibilityChecker: React.FC<DeviceCompatibilityCheckerProps> = ({
@@ -35,6 +37,7 @@ export const DeviceCompatibilityChecker: React.FC<DeviceCompatibilityCheckerProp
   onDeviceSelected,
   onClear,
   compact = false,
+  variant = 'light',
 }) => {
   const {
     selectedBrand,
@@ -98,7 +101,11 @@ export const DeviceCompatibilityChecker: React.FC<DeviceCompatibilityCheckerProp
   return (
     <div
       id="parts-compatibility-checker"
-      className={`bg-white rounded-2xl border border-neutral-200/90 shadow-sm overflow-hidden transition-all duration-300 ${className}`}
+      className={`${
+        variant === 'dark'
+          ? 'dcp-checker-dark'
+          : 'bg-white rounded-2xl border border-neutral-200/90 shadow-sm'
+      } overflow-hidden transition-all duration-300 ${className}`}
     >
       {/* Header Bar with Toggle & Active Status */}
       <div className="px-5 py-4 bg-gradient-to-r from-neutral-50 via-white to-emerald-50/30 border-b border-neutral-100 flex flex-wrap items-center justify-between gap-3">

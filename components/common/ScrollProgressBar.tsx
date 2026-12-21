@@ -133,12 +133,12 @@ export const ScrollProgressBar: React.FC<ScrollProgressBarProps> = ({
         {/* Animated Progress Bar */}
         <div
           id="viewport-scroll-progress-bar"
-          className="h-full bg-gradient-to-r from-primary-600 via-primary-500 to-secondary-500 transition-[width] duration-100 ease-out relative"
+          className="h-full bg-gradient-to-r from-dcp-emerald via-dcp-emerald-badge to-dcp-emerald-bright transition-[width] duration-100 ease-out relative"
           style={{ width: `${scrollProgress}%` }}
         >
           {/* Luminous Glow Dot at the leading tip */}
           {scrollProgress > 0 && scrollProgress < 100 && (
-            <div className="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-primary-400 opacity-80 blur-[2px] shadow-[0_0_8px_#059669]" />
+            <div className="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-dcp-emerald-bright opacity-80 blur-[2px] shadow-[0_0_8px_#059669]" />
           )}
         </div>
       </div>
@@ -153,7 +153,7 @@ export const ScrollProgressBar: React.FC<ScrollProgressBarProps> = ({
           }}
         >
           <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold tracking-wider uppercase bg-surface/90 backdrop-blur-md text-ink-800 border border-surface-stone shadow-xs">
-            <span className="w-1.5 h-1.5 rounded-full bg-primary-500 animate-pulse" />
+            <span className="w-1.5 h-1.5 rounded-full bg-dcp-emerald animate-pulse" />
             <span>{isProductPage ? `Product Details • ${roundedProgress}%` : `${roundedProgress}%`}</span>
           </span>
         </div>

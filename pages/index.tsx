@@ -1,17 +1,15 @@
 import type { GetServerSideProps, InferGetServerSidePropsType } from 'next'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import Link from 'next/link'
 import { BuilderComponent, builder } from '@builder.io/react'
 import { useThemeUI } from '@theme-ui/core'
-import { ProductGrid } from '@components/products/ProductGrid'
-import { FAQAccordion } from '@components/common/FAQAccordion'
 import { DynamicSEO } from '@components/common/DynamicSEO'
 import { resolveBuilderContent } from '@lib/resolve-builder-content'
 import { getLayoutProps } from '@lib/get-layout-props'
 import { fetchAllAvailableProducts, ShopifyProductNode } from '@services/shopify'
 import builderConfig from '@config/builder'
 import { isMaintenanceMode, sendMaintenanceResponse } from '@lib/maintenance'
+import { HomeRedesign } from '@components/home/HomeRedesign'
 
 const MAINTENANCE_HTML_PATH = join(process.cwd(), 'content', 'maintenance-homepage.html')
 const builderModel = 'page'
@@ -52,7 +50,8 @@ export const getServerSideProps: GetServerSideProps = async ({ res, locale }) =>
     }
   }
 
-  return { props: { isMaintenance: false, page, fallbackProducts, ...layoutProps } }
+  // fullBleed: the redesigned (non-Builder) homepage runs its bands edge to edge (see components/common/Layout.tsx).
+  return { props: { isMaintenance: false, page, fallbackProducts, fullBleed: !page, ...layoutProps } }
 }
 
 export default function Homepage({
@@ -85,42 +84,7 @@ export default function Homepage({
         title="Mail-In Screen & Device Repair in Spokane | DisplayCellPros"
         description="Professional OEM & premium repairs for smartphones, gaming consoles, and computers. Mail-in repair is available now from Spokane, WA."
       />
-      <main className="min-h-screen bg-neutral-50/50 py-10">
-        <section className="w-full max-w-7xl mx-auto px-4 text-center sm:px-6 lg:px-8">
-          <h1 className="text-4xl font-bold tracking-tight text-neutral-900 sm:text-5xl">
-            Mail-In Screen &amp; Device Repair in Spokane
-          </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-lg text-neutral-600">
-            Professional OEM &amp; premium repairs for smartphones, gaming consoles, and computers. Mail-in repair is available now.
-          </p>
-          <Link
-            href="/products"
-            className="mt-7 inline-flex rounded-md bg-emerald-700 px-5 py-3 font-semibold text-white transition hover:bg-emerald-800"
-          >
-            Browse all products
-          </Link>
-          <Link
-            href="/diagnosis"
-            className="mt-7 ml-3 inline-flex rounded-md border border-emerald-700 px-5 py-3 font-semibold text-emerald-700 transition hover:bg-emerald-50"
-          >
-            Get a diagnosis
-          </Link>
-        </section>
-        <section className="w-full max-w-7xl mx-auto mt-12 px-4 sm:px-6 lg:px-8">
-          <ProductGrid
-            initialProducts={fallbackProducts}
-            title="Featured Repairs & Replacement Parts"
-            subtitle="Explore our mail-in repair services and replacement assemblies."
-            showControls
-            appleFirst
-          />
-        </section>
-        <FAQAccordion
-          id="homepage-faq"
-          title="Repair Warranties & Timelines FAQ"
-          subtitle="Clear answers on our 1-year replacement warranty, mail-in repair, and turnaround times."
-        />
-      </main>
+      <HomeRedesign products={fallbackProducts} />
     </>
   )
 }
