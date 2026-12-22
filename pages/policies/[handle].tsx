@@ -8,7 +8,7 @@ import { getBaseUrl } from '@lib/seo'
 import { sanitizeRichText } from '@lib/sanitize-html'
 import { BUSINESS_INFO } from '@lib/business-info'
 import { SmsPrivacySection, FallbackPrivacyPolicy } from '@components/legal/SmsPrivacySection'
-import { POLICY_ROUTES, fetchShopPolicy, isPolicyHandle, type PolicyHandle } from '@lib/shopify-policies'
+import { POLICY_ROUTES, fetchShopPolicy, getPolicyDisplayTitle, isPolicyHandle, type PolicyHandle } from '@lib/shopify-policies'
 
 interface PolicyPageProps {
   handle: PolicyHandle
@@ -32,7 +32,7 @@ export const getStaticProps: GetStaticProps<PolicyPageProps> = async ({ params }
     props: {
       ...layoutProps,
       handle,
-      title: policy?.title || POLICY_ROUTES[handle].title,
+      title: getPolicyDisplayTitle(handle, policy?.title),
       bodyHtml: policy ? policy.body : null,
     },
     // Policies are edited in Shopify admin; pick up changes within the hour.
