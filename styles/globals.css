@@ -321,3 +321,32 @@ html { scroll-behavior: smooth; }
 .dcp-checker-dark h3,
 .dcp-checker-dark button,
 .dcp-checker-dark input { font-family: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+
+/* Floating Repair AI launcher: fades while it covers page content so the content stays readable.
+   Hover, keyboard focus, touch and the open panel always restore full opacity. */
+#floating-voice-agent-root-container #elevenlabs-agent-toggle-btn {
+  transition-property: opacity, transform, background-color, box-shadow;
+  transition-duration: 250ms;
+  transition-timing-function: ease-out;
+}
+#floating-voice-agent-root-container[data-overlapping="true"] #elevenlabs-agent-toggle-btn {
+  opacity: 0.3;
+}
+#floating-voice-agent-root-container[data-overlapping="true"] #elevenlabs-agent-toggle-btn:hover,
+#floating-voice-agent-root-container[data-overlapping="true"] #elevenlabs-agent-toggle-btn:focus-visible,
+#floating-voice-agent-root-container[data-overlapping="true"] #elevenlabs-agent-toggle-btn:active,
+#floating-voice-agent-root-container:has(#elevenlabs-agent-card) #elevenlabs-agent-toggle-btn {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  #floating-voice-agent-root-container #elevenlabs-agent-toggle-btn {
+    transition: none;
+  }
+}
+
+/* Below md the homepage shows a sticky bottom CTA bar (about 69px + safe area): keep the launcher above it. */
+@media (max-width: 767.98px) {
+  #elevenlabs-voice-agent-container {
+    bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
+  }
+}
