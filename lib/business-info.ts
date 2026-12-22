@@ -1,4 +1,4 @@
-import { SUPPORT_HOURS } from './launch-schedule'
+import { SUPPORT_HOURS, RELAUNCH_DATE } from './launch-schedule'
 
 /**
  * Verified public business details for Display & Cell Pros.
@@ -59,7 +59,13 @@ export function buildLocalBusinessJsonLd() {
       '@type': 'City',
       name: BUSINESS_INFO.areaServed,
     },
-    openingHours: [...SUPPORT_HOURS.openingHours],
-    openingHoursSpecification: SUPPORT_HOURS.openingHoursSpecification,
+    // Walk-in / storefront hours start on the Feb 1, 2027 relaunch. Until then
+    // device repair is mail-in only, so the hours carry validFrom and the
+    // unqualified openingHours string list (which would claim these hours now)
+    // is intentionally omitted.
+    openingHoursSpecification: SUPPORT_HOURS.openingHoursSpecification.map((spec) => ({
+      ...spec,
+      validFrom: RELAUNCH_DATE,
+    })),
   }
 }

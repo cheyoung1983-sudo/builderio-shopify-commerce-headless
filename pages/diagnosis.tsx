@@ -36,11 +36,11 @@ export default function DiagnosisPage() {
     <>
       <Head>
         <title>{TITLE}</title>
-        <meta name="description" content={DESCRIPTION} />
-        <link rel="canonical" href={PAGE_URL} />
-        <meta property="og:title" content={TITLE} />
-        <meta property="og:description" content={DESCRIPTION} />
-        <meta property="og:url" content={PAGE_URL} />
+        <meta key="description" name="description" content={DESCRIPTION} />
+        <link key="canonical" rel="canonical" href={PAGE_URL} />
+        <meta key="og:title" property="og:title" content={TITLE} />
+        <meta key="og:description" property="og:description" content={DESCRIPTION} />
+        <meta key="og:url" property="og:url" content={PAGE_URL} />
       </Head>
 
       <div className="min-h-screen bg-neutral-50/70 pb-24">

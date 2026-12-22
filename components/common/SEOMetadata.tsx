@@ -3,6 +3,8 @@ import NextHead from 'next/head'
 import { useSafeRouter } from '@lib/hooks/useSafeRouter'
 import {
   getBaseUrl,
+  buildCanonicalUrl,
+  withSiteNameSuffix,
   DEFAULT_TITLE,
   DEFAULT_DESCRIPTION,
   DEFAULT_SITE_NAME,
@@ -175,10 +177,10 @@ export const SEOMetadata: React.FC<SEOMetadataProps> = ({
   }
 
   // Resolve final title
+  // Page titles that already carry the brand ("… | Display & Cell Pros" or
+  // "… | DisplayCellPros") are not given a second suffix.
   const resolvedTitle = propTitle
-    ? propTitle.includes(siteName)
-      ? propTitle
-      : `${propTitle} | ${siteName}`
+    ? withSiteNameSuffix(propTitle, siteName)
     : autoSeo.title || DEFAULT_TITLE
 
   // Resolve final description
@@ -187,12 +189,15 @@ export const SEOMetadata: React.FC<SEOMetadataProps> = ({
     : autoSeo.description || DEFAULT_DESCRIPTION
 
   // Resolve canonical and page URL
-  const resolvedUrl =
+  // Always the www canonical for this page (apex displaycellpros.com
+  // 308-redirects to www). og:url below uses the same value.
+  const resolvedUrl = buildCanonicalUrl(
     propCanonical ||
-    propUrl ||
-    autoSeo.canonical ||
-    autoSeo.openGraph?.url ||
-    `${baseUrl}${currentPath === '/' ? '' : currentPath}`
+      propUrl ||
+      autoSeo.canonical ||
+      autoSeo.openGraph?.url ||
+      currentPath
+  )
 
   // Resolve Open Graph type
   const resolvedOgType =
@@ -261,9 +266,9 @@ export const SEOMetadata: React.FC<SEOMetadataProps> = ({
     <NextHead>
       {/* Standard Meta Tags */}
       <title>{resolvedTitle}</title>
-      <meta name="description" content={resolvedDescription} />
+      <meta key="description" name="description" content={resolvedDescription} />
       <meta name="robots" content={robotsValue} />
-      <link rel="canonical" href={resolvedUrl} />
+      <link key="canonical" rel="canonical" href={resolvedUrl} />
 
       {keywords && (
         <meta
@@ -273,15 +278,16 @@ export const SEOMetadata: React.FC<SEOMetadataProps> = ({
       )}
 
       {/* Open Graph / Facebook */}
-      <meta property="og:title" content={propOpenGraph?.title || resolvedTitle} />
+      <meta key="og:title" property="og:title" content={propOpenGraph?.title || resolvedTitle} />
       <meta
+        key="og:description"
         property="og:description"
         content={propOpenGraph?.description || resolvedDescription}
       />
-      <meta property="og:url" content={propOpenGraph?.url || resolvedUrl} />
-      <meta property="og:type" content={resolvedOgType} />
-      <meta property="og:site_name" content={siteName} />
-      <meta property="og:locale" content={propOpenGraph?.locale || 'en_US'} />
+      <meta key="og:url" property="og:url" content={buildCanonicalUrl(propOpenGraph?.url || resolvedUrl)} />
+      <meta key="og:type" property="og:type" content={resolvedOgType} />
+      <meta key="og:site_name" property="og:site_name" content={siteName} />
+      <meta key="og:locale" property="og:locale" content={propOpenGraph?.locale || 'en_US'} />
 
       {/* Open Graph Image */}
       {resolvedImage && (

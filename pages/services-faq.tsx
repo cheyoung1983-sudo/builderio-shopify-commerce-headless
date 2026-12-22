@@ -32,12 +32,12 @@ export default function ServicesFaqPage() {
     <>
       <Head>
         <title>Services &amp; Discounts FAQ | Tribal Tax Exemption &amp; Mail-In Repair | DisplayCellPros</title>
-        <meta
+        <meta key="description"
           name="description"
           content="Customer education hub and comprehensive FAQ for DisplayCellPros official 20% tribal discounts, statutory sales tax exemptions, and white-glove mail-in repair services."
         />
-        <meta property="og:title" content="Services & Discounts FAQ | DisplayCellPros" />
-        <meta
+        <meta key="og:title" property="og:title" content="Services & Discounts FAQ | DisplayCellPros" />
+        <meta key="og:description"
           property="og:description"
           content="Learn about our official 20% tribal member discount, on-reservation sales tax exemption compliance, and mail-in repair shipping and diagnostic fee terms."
         />

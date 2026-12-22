@@ -105,7 +105,7 @@ export default function WholesalePortalPage() {
       <Head>
         <title>B2B Wholesale Gadget Parts &amp; Technician Supply | DisplayCellPros Spokane</title>
         <meta name="robots" key="robots" content="noindex, nofollow" />
-        <meta
+        <meta key="description"
           name="description"
           content="Wholesale OEM and premium gadget replacement parts for DisplayCellPros owners. Sourced from MobileSentrix and InjuredGadgets with automated blind dropshipping."
         />

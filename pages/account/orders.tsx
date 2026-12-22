@@ -88,7 +88,7 @@ export default function AccountOrdersPage({ customer }: AccountOrdersPageProps) 
     <>
       <Head>
         <title>My Orders & Purchase History | DisplayCellPros</title>
-        <meta
+        <meta key="description"
           name="description"
           content="View past hardware and screen replacement purchases with verified delivery tracking."
         />

@@ -33,10 +33,13 @@ describe('prelaunch hours, mail-in-only, and tribal promo copy', () => {
     expect(html).toContain('A 20% tribal member discount is planned for our February 1, 2027 relaunch')
   })
 
-  test('LocalBusiness JSON-LD publishes the canonical opening hours', () => {
+  test('LocalBusiness JSON-LD publishes walk-in hours only from the relaunch date', () => {
     const src = read('lib/business-info.ts')
-    expect(src).toContain('openingHours: [...SUPPORT_HOURS.openingHours]')
-    expect(src).toContain('openingHoursSpecification: SUPPORT_HOURS.openingHoursSpecification')
+    // Mail-in only until Feb 1, 2027: hours are in openingHoursSpecification
+    // with validFrom = RELAUNCH_DATE, and the unqualified openingHours list is gone.
+    expect(src).toContain('openingHoursSpecification: SUPPORT_HOURS.openingHoursSpecification.map')
+    expect(src).toContain('validFrom: RELAUNCH_DATE')
+    expect(src).not.toContain('openingHours: [...SUPPORT_HOURS.openingHours]')
   })
 
   test('How Your Repair Works only renders the on-site track when it is offered', () => {

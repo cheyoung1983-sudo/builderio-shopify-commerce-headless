@@ -303,7 +303,7 @@ export default function SpeechToTextRealtimePage() {
     <div className="min-h-screen bg-slate-950 text-slate-100 font-sans">
       <Head>
         <title>Realtime Speech-to-Text Scribe v2 | ElevenLabs</title>
-        <meta name="description" content="Realtime speech-to-text transcription service using ElevenLabs Scribe v2 WebSocket API." />
+        <meta key="description" name="description" content="Realtime speech-to-text transcription service using ElevenLabs Scribe v2 WebSocket API." />
       </Head>
 
       {/* Header */}

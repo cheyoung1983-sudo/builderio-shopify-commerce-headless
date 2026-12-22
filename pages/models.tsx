@@ -100,7 +100,7 @@ export default function ModelsOverviewPage() {
     <div className="min-h-screen bg-slate-950 text-slate-100 font-sans">
       <Head>
         <title>Models Overview & Capabilities | ElevenLabs</title>
-        <meta name="description" content="Explore ElevenLabs audio models for Text to Speech, Speech to Text, and Music." />
+        <meta key="description" name="description" content="Explore ElevenLabs audio models for Text to Speech, Speech to Text, and Music." />
       </Head>
 
       {/* Header */}

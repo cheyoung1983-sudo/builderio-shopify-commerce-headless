@@ -25,12 +25,12 @@ export default function ServicesPage() {
     <>
       <Head>
         <title>Mail-In Repair Services | Certified Smartphone &amp; Screen Repair | DisplayCellPros</title>
-        <meta
+        <meta key="description"
           name="description"
           content="Nationwide mail-in smartphone and tablet repair service. Shipping kit with a 2.0 lb box, certified technicians, 24-48h turnaround, and lifetime workmanship warranty."
         />
-        <meta property="og:title" content="Mail-In Repair Services | DisplayCellPros" />
-        <meta
+        <meta key="og:title" property="og:title" content="Mail-In Repair Services | DisplayCellPros" />
+        <meta key="og:description"
           property="og:description"
           content="Ship your device for professional screen replacement, battery health service, and board repairs. Includes a shipping kit and real-time repair tracking. $40 diagnostic fee credited toward an approved repair."
         />
