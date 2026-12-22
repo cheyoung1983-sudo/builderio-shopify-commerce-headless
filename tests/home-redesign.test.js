@@ -101,8 +101,13 @@ describe('homepage redesign source guards', () => {
     }
   })
 
-  test('warranty term is never invented: null until Ryan verifies it', () => {
-    expect(content).toContain('WARRANTY_RETURNS_TERM: string | null = null')
+  test('warranty badge uses the wording Ryan confirmed', () => {
+    expect(content).toContain("WARRANTY_RETURNS_TERM: string | null = '30-DAY RETURNS · UP TO 1-YEAR WARRANTY'")
+    expect(content).toContain("WARRANTY_BADGE_PREFIX = 'RETURNS & WARRANTY COVERED'")
+    const card = read('components/products/ProductCard.tsx')
+    // the badge must be allowed to wrap on narrow cards instead of overflowing
+    expect(card).toContain('max-w-full flex-wrap items-center border border-dcp-emerald/20 bg-dcp-mint')
+    expect(card).toContain('className="whitespace-nowrap"')
   })
 
   test('tribal mention keeps the screens-only wording and the Feb 1, 2027 gate', () => {

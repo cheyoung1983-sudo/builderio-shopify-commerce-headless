@@ -547,9 +547,15 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           <Link
             href={WARRANTY_FAQ_HREF}
             onClick={(e) => e.stopPropagation()}
-            className="mb-3 inline-flex w-fit items-center border border-dcp-emerald/20 bg-dcp-mint px-2 py-1 font-dcp-mono text-[11px] uppercase leading-tight tracking-[0.06em] text-dcp-emerald hover:border-dcp-emerald"
+            className="mb-3 inline-flex w-fit max-w-full flex-wrap items-center border border-dcp-emerald/20 bg-dcp-mint px-2 py-1 font-dcp-mono text-[11px] uppercase leading-tight tracking-[0.06em] text-dcp-emerald hover:border-dcp-emerald"
           >
-            {WARRANTY_BADGE_PREFIX} · {WARRANTY_RETURNS_TERM ?? WARRANTY_BADGE_FALLBACK}
+            {/* Each phrase stays on one line; the badge only breaks at the " · " separators. */}
+            {[WARRANTY_BADGE_PREFIX, ...(WARRANTY_RETURNS_TERM ?? WARRANTY_BADGE_FALLBACK).split(' · ')].map((phrase, i) => (
+              <span key={phrase} className="whitespace-nowrap">
+                {phrase}
+                {i < 2 ? ' ·\u00a0' : ''}
+              </span>
+            ))}
           </Link>
         )}
 

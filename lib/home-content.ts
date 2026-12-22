@@ -34,12 +34,12 @@ export const CATALOG_EYEBROW = 'SCREENS & BATTERIES'
 export const CATALOG_HEADING = 'Screens & batteries, fitted right.'
 
 /**
- * Verified returns & warranty wording for the product-card badge. NULL on purpose.
- * /services-faq publishes no return window or warranty term, so none is invented here. When Ryan
- * confirms the wording (for example the 1-year screen warranty now in the homepage FAQ), set it here
- * and the badge shows it: RETURNS & WARRANTY COVERED · <term>
+ * Returns & warranty wording for the product-card badge, confirmed by Ryan (Dec 22, 2026).
+ * Sources: site footer "30-Day Hassle-Free Returns"; homepage FAQ warranty tiers (1-year screen and
+ * battery, 6-month component, 90-day micro-solder), hence "up to" 1 year.
+ * Full badge: RETURNS & WARRANTY COVERED · 30-DAY RETURNS · UP TO 1-YEAR WARRANTY
  */
-export const WARRANTY_RETURNS_TERM: string | null = null
+export const WARRANTY_RETURNS_TERM: string | null = '30-DAY RETURNS · UP TO 1-YEAR WARRANTY'
 export const WARRANTY_BADGE_PREFIX = 'RETURNS & WARRANTY COVERED'
 export const WARRANTY_BADGE_FALLBACK = 'SEE TERMS'
 /** On-page Repair Warranties & Timelines FAQ (FAQAccordion id on the homepage). */
