@@ -82,5 +82,12 @@ describe('Return & Refund Policy page (/return-policy)', () => {
     expect(footer).toMatch(
       /id="footer-refund-policy-link"\s+href="\/policies\/refund-policy"/
     )
+    expect(footer).toMatch(
+      /href="\/policies\/refund-policy"[\s\S]*?>\s*Mail-In Diagnostic Fee Policy\s*<\/Link>/
+    )
+    expect(footer).not.toMatch(/>\s*Refund Policy\s*<\/Link>/)
+    expect(footer.indexOf('id="footer-return-policy-link"')).toBeLessThan(
+      footer.indexOf('id="footer-refund-policy-link"')
+    )
   })
 })

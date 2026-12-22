@@ -377,7 +377,7 @@ export const Footer: React.FC<FooterProps> = ({ className = '' }) => {
               href="/policies/refund-policy"
               className="hover:text-neutral-800 transition-colors"
             >
-              Refund Policy
+              Mail-In Diagnostic Fee Policy
             </Link>
             <button
               id="footer-cookie-preferences-btn"
