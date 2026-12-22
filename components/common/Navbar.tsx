@@ -8,6 +8,7 @@ import Searchbar from './Searchbar'
 import Link from '@components/common/Link'
 import { Bag } from '@components/icons'
 import { Menu, X, Heart } from 'lucide-react'
+import Image from 'next/image'
 import { useWishlist } from '../../context'
 import { useIsMounted } from '@lib/hooks/useIsMounted'
 import { isTribalDiscountLinkVisible } from '@lib/launch-schedule'
@@ -170,9 +171,21 @@ const Navbar: FC = () => {
               href="/"
               className="inline-flex items-center justify-center max-w-full font-bold tracking-tight text-neutral-900 hover:text-emerald-700 transition-colors no-underline py-1"
             >
-              <span className="text-base sm:text-lg md:text-xl font-bold tracking-tight truncate block max-w-full">
-                {activeLogo?.text || 'Display Cell Pros'}
-              </span>
+              {logo && logo.text ? (
+                <span className="text-base sm:text-lg md:text-xl font-bold tracking-tight truncate block max-w-full">
+                  {activeLogo?.text}
+                </span>
+              ) : (
+                <Image
+                  src="/images/brand/logo-header.png"
+                  alt="Display & Cell Pros"
+                  width={1418}
+                  height={327}
+                  priority
+                  sizes="140px"
+                  className="h-8 w-auto"
+                />
+              )}
             </Link>
           </div>
 

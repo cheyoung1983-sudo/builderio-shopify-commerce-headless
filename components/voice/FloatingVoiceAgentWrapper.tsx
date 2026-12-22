@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useCallback, useContext, useRef, useState } from 'react'
+import { useLauncherOverlap } from '../../hooks/useLauncherOverlap'
 import { useIsMounted } from '@lib/hooks/useIsMounted'
 import { UIContext } from '@components/common/context'
 import { CartContext } from '../../context/CartContext'
@@ -98,6 +99,9 @@ export const FloatingVoiceAgentWrapper: React.FC<FloatingVoiceAgentWrapperProps>
   const [Agent, setAgent] = useState<AgentComponent | null>(null)
   const [stubState, setStubState] = useState<StubState>('idle')
   const pending = useRef(false)
+  const rootRef = useRef<HTMLElement | null>(null)
+  // Dim the idle launcher while it covers text, badges, images or controls (see styles/globals.css).
+  const overlapping = useLauncherOverlap(rootRef, isMounted && !cartDrawerOpen)
 
   const onIntent = useCallback(() => {
     loadAgent().catch(() => {}) // preload only; errors surface on click
@@ -123,7 +127,9 @@ export const FloatingVoiceAgentWrapper: React.FC<FloatingVoiceAgentWrapperProps>
 
   return (
     <aside
+      ref={rootRef}
       id="floating-voice-agent-root-container"
+      data-overlapping={overlapping ? 'true' : 'false'}
       aria-label="Spokane Repair Voice Assistant"
       data-cart-open={cartDrawerOpen ? 'true' : 'false'}
       aria-hidden={cartDrawerOpen || undefined}

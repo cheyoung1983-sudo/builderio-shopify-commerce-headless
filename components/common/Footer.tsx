@@ -344,6 +344,7 @@ export const Footer: React.FC<FooterProps> = ({ className = '' }) => {
             >
               Privacy Policy
             </Link>
+            {' '}
             <Link
               id="footer-terms-of-service-link"
               href="/policies/terms-of-service"
@@ -351,6 +352,7 @@ export const Footer: React.FC<FooterProps> = ({ className = '' }) => {
             >
               Terms of Service
             </Link>
+            {' '}
             <Link
               id="footer-sms-terms-link"
               href="/sms-terms"
@@ -358,6 +360,7 @@ export const Footer: React.FC<FooterProps> = ({ className = '' }) => {
             >
               SMS Terms
             </Link>
+            {' '}
             <Link
               id="footer-shipping-policy-link"
               href="/policies/shipping-policy"
@@ -365,6 +368,7 @@ export const Footer: React.FC<FooterProps> = ({ className = '' }) => {
             >
               Shipping Information
             </Link>
+            {' '}
             <Link
               id="footer-return-policy-link"
               href="/return-policy"
@@ -372,6 +376,7 @@ export const Footer: React.FC<FooterProps> = ({ className = '' }) => {
             >
               Return &amp; Refund Policy
             </Link>
+            {' '}
             <Link
               id="footer-refund-policy-link"
               href="/policies/refund-policy"
@@ -379,6 +384,7 @@ export const Footer: React.FC<FooterProps> = ({ className = '' }) => {
             >
               Mail-In Diagnostic Fee Policy
             </Link>
+            {' '}
             <button
               id="footer-cookie-preferences-btn"
               type="button"

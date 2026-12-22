@@ -16,6 +16,20 @@ import { Auth0Provider } from '@auth0/nextjs-auth0/client'
 // within an AuthProvider".
 import { AuthProvider } from '../hooks/useAuth'
 import GoogleTag from '@components/analytics/GoogleTag'
+import { GeistSans } from 'geist/font/sans'
+import { GeistMono } from 'geist/font/mono'
+import { Instrument_Serif } from 'next/font/google'
+
+const instrumentSerif = Instrument_Serif({
+  weight: '400',
+  style: ['normal', 'italic'],
+  subsets: ['latin'],
+  variable: '--font-instrument-serif',
+  display: 'swap',
+})
+
+// Geist Sans / Mono (self-hosted via the geist package) + display serif, exposed as CSS variables.
+const FONT_VARIABLES = `${GeistSans.variable} ${GeistMono.variable} ${instrumentSerif.variable}`
 
 if (builderConfig.apiKey) {
   builder.init(builderConfig.apiKey)
@@ -64,6 +78,7 @@ export default function MyApp({ Component, pageProps }: AppProps) {
   }, [])
 
   return (
+    <div className={`${FONT_VARIABLES} font-dcp-sans`} style={{ display: 'contents' }}>
     <Auth0Provider>
       <AuthProvider>
         <ErrorBoundary boundaryName="app-root-layout">
@@ -80,5 +95,6 @@ export default function MyApp({ Component, pageProps }: AppProps) {
         </ErrorBoundary>
       </AuthProvider>
     </Auth0Provider>
+    </div>
   )
 }

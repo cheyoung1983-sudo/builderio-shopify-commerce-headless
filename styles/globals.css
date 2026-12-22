@@ -44,6 +44,18 @@
   --color-brass-600: #b45309;
   --color-brass-700: #92400e;
 
+  /* Homepage redesign tokens (spec 2026-12-21). Measured from Ryan's brand exports. */
+  --color-dcp-canvas: #faf9f5;
+  --color-dcp-mint: #ecf9f2;
+  --color-dcp-navy: #131a2c;
+  --color-dcp-navy-alt: #141c2f;
+  --color-dcp-ink: #060f20;
+  --color-dcp-display: #191919;
+  --color-dcp-emerald: #017446;
+  --color-dcp-emerald-badge: #077558;
+  --color-dcp-emerald-bright: #05936b;
+  --color-dcp-sparkle: #006db5;
+
   --font-serif: "Iowan Old Style", "Apple Garamond", "Baskerville", "Palatino Linotype", "Palatino", "Book Antiqua", "Georgia", serif;
 }
 
@@ -207,14 +219,14 @@ button, input, select, textarea, .font-sans {
 }
 
 #nprogress .bar {
-  background: linear-gradient(90deg, #ea580c 0%, #e05332 50%, #f97316 100%);
+  background: linear-gradient(90deg, #017446 0%, #05936b 100%);
   position: fixed;
   z-index: 99999;
   top: 0;
   left: 0;
   width: 100%;
   height: 3px;
-  box-shadow: 0 0 10px rgba(224, 83, 50, 0.4);
+  box-shadow: 0 0 10px rgba(5, 147, 107, 0.4);
 }
 
 #nprogress .peg {
@@ -223,8 +235,118 @@ button, input, select, textarea, .font-sans {
   right: 0px;
   width: 100px;
   height: 100%;
-  box-shadow: 0 0 12px #e05332, 0 0 6px #ea580c;
+  box-shadow: 0 0 12px #05936b, 0 0 6px #017446;
   opacity: 1;
   transform: rotate(3deg) translate(0px, -4px);
 }
 
+
+/* Font families resolve per element because next/font variables are set on the _app wrapper. */
+@theme inline {
+  --font-dcp-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-dcp-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-dcp-display: var(--font-instrument-serif), "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+}
+
+/* Homepage blueprint band: faint 32px grid + radial glow (decorative). */
+.dcp-blueprint {
+  position: relative;
+  isolation: isolate;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    radial-gradient(60% 50% at 30% 55%, rgba(5, 147, 107, 0.14), transparent 70%),
+    radial-gradient(50% 45% at 75% 50%, rgba(0, 109, 181, 0.14), transparent 70%);
+  background-size: 32px 32px, 32px 32px, auto, auto;
+}
+
+.dcp-checker-card {
+  box-shadow: 0 0 80px rgba(5, 147, 107, 0.18), 0 0 120px rgba(0, 109, 181, 0.18);
+}
+
+/* One-time corner-bracket draw-in. CSS only, skipped for reduced motion. */
+@keyframes dcp-bracket-in {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: scale(1); }
+}
+.dcp-bracket-draw { animation: dcp-bracket-in 600ms ease-out 1 both; }
+@media (prefers-reduced-motion: reduce) {
+  .dcp-bracket-draw { animation: none; }
+  html { scroll-behavior: auto; }
+}
+html { scroll-behavior: smooth; }
+
+/* Dark variant of DeviceCompatibilityChecker (variant="dark"). Scoped overrides, light variant untouched. */
+.dcp-checker-dark { background: transparent; color: #fff; }
+.dcp-checker-dark .bg-gradient-to-r { background: transparent; padding-left: 0; padding-right: 0; border-color: rgba(255, 255, 255, 0.12); }
+.dcp-checker-dark .border-neutral-100,
+.dcp-checker-dark .border-neutral-200,
+.dcp-checker-dark .border-neutral-200\/90 { border-color: rgba(255, 255, 255, 0.14); }
+.dcp-checker-dark .text-neutral-900,
+.dcp-checker-dark .text-neutral-800 { color: #fff; }
+.dcp-checker-dark .text-neutral-700,
+.dcp-checker-dark .text-neutral-600 { color: rgba(255, 255, 255, 0.82); }
+.dcp-checker-dark .text-neutral-500 { color: rgba(255, 255, 255, 0.68); }
+.dcp-checker-dark .bg-white,
+.dcp-checker-dark .bg-neutral-50 { background-color: rgba(255, 255, 255, 0.06); }
+.dcp-checker-dark .hover\:bg-neutral-100:hover,
+.dcp-checker-dark .hover\:bg-white:hover,
+.dcp-checker-dark .focus\:bg-white:focus { background-color: rgba(255, 255, 255, 0.12); }
+.dcp-checker-dark .hover\:text-neutral-900:hover { color: #fff; }
+.dcp-checker-dark input { color: #fff; }
+.dcp-checker-dark input::placeholder { color: rgba(255, 255, 255, 0.6); }
+.dcp-checker-dark .bg-emerald-600 { background-color: #017446; border-color: #05936b; }
+.dcp-checker-dark .bg-neutral-900 { background-color: #077558; border-color: #05936b; }
+.dcp-checker-dark .bg-emerald-100 { background-color: #077558; }
+.dcp-checker-dark .bg-emerald-100,
+.dcp-checker-dark .bg-emerald-100 * { color: #fff; }
+.dcp-checker-dark .text-emerald-700,
+.dcp-checker-dark .text-emerald-800 { color: #05936b; }
+.dcp-checker-dark .hover\:bg-emerald-50:hover,
+.dcp-checker-dark .hover\:text-emerald-800:hover { background-color: rgba(255, 255, 255, 0.1); }
+.dcp-checker-dark .bg-emerald-50\/40 { background-color: rgba(5, 147, 107, 0.14); }
+.dcp-checker-dark .bg-emerald-100.hover\:bg-emerald-200:hover { background-color: #05936b; }
+.dcp-checker-dark a.bg-emerald-100 { background-color: rgba(5, 147, 107, 0.22); }
+.dcp-checker-dark a.bg-emerald-100,
+.dcp-checker-dark a.bg-emerald-100 * { color: #fff; }
+.dcp-checker-dark .hover\:bg-red-50:hover { background-color: rgba(255, 255, 255, 0.1); }
+.dcp-checker-dark .hover\:text-red-700:hover { color: #fff; }
+
+/* Retired coral/orange loading bar (spec section 1): brand emerald instead. */
+
+/* Unlayered so they beat the global h1-h6 / button font rules above (class beats element selector). */
+.font-dcp-sans { font-family: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+.font-dcp-mono { font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.font-dcp-display { font-family: var(--font-instrument-serif), "Iowan Old Style", "Palatino Linotype", Georgia, serif; letter-spacing: -0.02em; }
+.dcp-checker-dark h3,
+.dcp-checker-dark button,
+.dcp-checker-dark input { font-family: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+
+/* Floating Repair AI launcher: fades while it covers page content so the content stays readable.
+   Hover, keyboard focus, touch and the open panel always restore full opacity. */
+#floating-voice-agent-root-container #elevenlabs-agent-toggle-btn {
+  transition-property: opacity, transform, background-color, box-shadow;
+  transition-duration: 250ms;
+  transition-timing-function: ease-out;
+}
+#floating-voice-agent-root-container[data-overlapping="true"] #elevenlabs-agent-toggle-btn {
+  opacity: 0.3;
+}
+#floating-voice-agent-root-container[data-overlapping="true"] #elevenlabs-agent-toggle-btn:hover,
+#floating-voice-agent-root-container[data-overlapping="true"] #elevenlabs-agent-toggle-btn:focus-visible,
+#floating-voice-agent-root-container[data-overlapping="true"] #elevenlabs-agent-toggle-btn:active,
+#floating-voice-agent-root-container:has(#elevenlabs-agent-card) #elevenlabs-agent-toggle-btn {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  #floating-voice-agent-root-container #elevenlabs-agent-toggle-btn {
+    transition: none;
+  }
+}
+
+/* Below md the homepage shows a sticky bottom CTA bar (about 69px + safe area): keep the launcher above it. */
+@media (max-width: 767.98px) {
+  #elevenlabs-voice-agent-container {
+    bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
+  }
+}

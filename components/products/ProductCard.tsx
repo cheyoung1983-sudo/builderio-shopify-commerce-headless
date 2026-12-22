@@ -20,6 +20,14 @@ import { useIntersectionObserver } from '../../lib/hooks/useIntersectionObserver
 import { motion } from 'motion/react'
 import { formatMoney } from '@lib/format-money'
 import { isOnSiteServiceOffered } from '@lib/launch-schedule'
+import { getStockStatus, STOCK_LABELS } from '@lib/stock-status'
+import { getMicroLine } from '@lib/product-micro-line'
+import {
+  WARRANTY_BADGE_FALLBACK,
+  WARRANTY_BADGE_PREFIX,
+  WARRANTY_FAQ_HREF,
+  WARRANTY_RETURNS_TERM,
+} from '@lib/home-content'
 
 export interface ProductCardProps {
   /** The Shopify product data node */
@@ -64,6 +72,8 @@ export interface ProductCardProps {
   cardRef?: (node: HTMLDivElement | null) => void
   /** `sizes` for the card image; must match the parent grid's column layout */
   imageSizes?: string
+  /** 'home' = homepage redesign card (stock badge from Shopify data, shipping micro-line, returns & warranty badge). */
+  variant?: 'default' | 'home'
 }
 
 export const ProductCard: React.FC<ProductCardProps> = ({
@@ -86,6 +96,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   onCardKeyDown,
   cardRef,
   imageSizes = RESPONSIVE_IMAGE_SIZES.productGrid,
+  variant = 'default',
 }) => {
   const [imageLoaded, setImageLoaded] = useState(false)
   const [internalAdding, setInternalAdding] = useState(false)
@@ -133,6 +144,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     comparePrice && parseFloat(comparePrice) > parseFloat(minPrice || '0')
 
   const variantCount = product.variants?.edges?.length || 0
+  const isHome = variant === 'home'
+  const stockStatus = getStockStatus(product)
+  const microLine = isHome ? getMicroLine(product, stockStatus) : ''
+
 
   const handleCardClick = (e?: React.MouseEvent | React.KeyboardEvent) => {
     if (onProductClick) {
@@ -262,21 +277,31 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         onClick={handleCardClick}
         onKeyDown={handleKeyDown}
         onFocus={() => onCardFocus?.(index)}
-        whileHover={{
-          y: -6,
-          scale: 1.018,
-          transition: { type: 'spring', stiffness: 420, damping: 26 },
-        }}
-        whileTap={{
-          scale: 0.985,
-          y: -2,
-          transition: { type: 'spring', stiffness: 550, damping: 28 },
-        }}
+        whileHover={
+          isHome
+            ? undefined
+            : {
+                y: -6,
+                scale: 1.018,
+                transition: { type: 'spring', stiffness: 420, damping: 26 },
+              }
+        }
+        whileTap={
+          isHome
+            ? undefined
+            : {
+                scale: 0.985,
+                y: -2,
+                transition: { type: 'spring', stiffness: 550, damping: 28 },
+              }
+        }
         className={`group relative bg-white border rounded-xl overflow-hidden flex flex-col flex-1 cursor-pointer transform-gpu will-change-transform shadow-xs hover:shadow-xl focus:outline-hidden focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 focus-visible:border-emerald-500 focus-visible:shadow-lg transition-colors duration-200 ${
           isFocused
             ? 'ring-3 ring-emerald-500 ring-offset-2 border-emerald-500 shadow-lg'
             : isCompared
             ? 'border-emerald-500 ring-2 ring-emerald-500/20 shadow-md'
+            : isHome
+            ? 'border-dcp-ink/10 hover:border-dcp-emerald'
             : 'border-surface-stone hover:border-neutral-300'
         }`}
       >
@@ -378,11 +403,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               {product.productType}
             </span>
           )}
-          {/* Stock indicator badge */}
-          <span className="bg-emerald-600/90 backdrop-blur-sm text-white text-[10px] font-medium px-2 py-0.5 rounded shadow-sm inline-flex items-center gap-1 w-fit">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse" />
-            In Stock
-          </span>
+          {/* Stock indicator badge (homepage variant shows the Shopify-driven badge in the card body) */}
+          {!isHome && (
+            <span className="bg-emerald-600/90 backdrop-blur-sm text-white text-[10px] font-medium px-2 py-0.5 rounded shadow-sm inline-flex items-center gap-1 w-fit">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse" />
+              In Stock
+            </span>
+          )}
         </div>
 
         {/* Wishlist & Compare Floating Action Buttons (Top Right) */}
@@ -474,6 +501,20 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           </div>
         )}
 
+        {/* Stock status (homepage variant): live Shopify data decides which label shows */}
+        {isHome && (
+          <span
+            data-stock-status={stockStatus}
+            className={`mb-2 inline-flex w-fit max-w-full items-center gap-1.5 px-2 py-1 font-dcp-mono text-[10px] font-medium uppercase leading-tight tracking-[0.08em] ${
+              stockStatus === 'in-stock'
+                ? 'bg-dcp-emerald-badge text-white'
+                : 'border border-dcp-emerald/25 bg-dcp-mint text-dcp-emerald'
+            }`}
+          >
+            {STOCK_LABELS[stockStatus]}
+          </span>
+        )}
+
         {/* Product Title */}
         <h3 className="font-semibold text-neutral-900 text-sm sm:text-base leading-snug group-hover:text-emerald-700 transition-colors line-clamp-2 mb-1.5">
           <Link
@@ -501,6 +542,23 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           </p>
         )}
 
+        {/* Returns & warranty badge (homepage variant). Term only appears once Ryan has verified it. */}
+        {isHome && (
+          <Link
+            href={WARRANTY_FAQ_HREF}
+            onClick={(e) => e.stopPropagation()}
+            className="mb-3 inline-flex w-fit max-w-full flex-wrap items-center border border-dcp-emerald/20 bg-dcp-mint px-2 py-1 font-dcp-mono text-[11px] uppercase leading-tight tracking-[0.06em] text-dcp-emerald hover:border-dcp-emerald"
+          >
+            {/* Each phrase stays on one line; the badge only breaks at the " · " separators. */}
+            {[WARRANTY_BADGE_PREFIX, ...(WARRANTY_RETURNS_TERM ?? WARRANTY_BADGE_FALLBACK).split(' · ')].map((phrase, i) => (
+              <span key={phrase} className="whitespace-nowrap">
+                {phrase}
+                {i < 2 ? ' ·\u00a0' : ''}
+              </span>
+            ))}
+          </Link>
+        )}
+
         {/* Price & Action Area */}
         <div className="mt-auto pt-3 border-t border-neutral-100 flex items-center justify-between gap-2">
           <div className="flex flex-col">
@@ -519,6 +577,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 {variantCount} variants
               </span>
             )}
+            {isHome && (
+              <span className="mt-1 font-dcp-mono text-[11px] leading-4 text-dcp-ink/70" data-testid="card-micro-line">
+                {microLine}
+              </span>
+            )}
           </div>
 
           <div className="flex items-center gap-1.5">
@@ -530,7 +593,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               aria-label={`Quick add ${product.title} to shopping bag`}
               className={`inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 isAdded || internalAdded
-                  ? 'bg-emerald-600 text-white shadow-xs'
+                  ? isHome
+                    ? 'bg-dcp-emerald-badge text-white shadow-xs'
+                    : 'bg-emerald-600 text-white shadow-xs'
+                  : isHome
+                  ? 'bg-dcp-emerald text-white border border-dcp-emerald hover:bg-dcp-emerald-badge'
                   : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white border border-emerald-200 hover:border-emerald-600'
               }`}
               title="Quick Add to Shopping Bag"

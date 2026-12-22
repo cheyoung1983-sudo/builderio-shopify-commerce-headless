@@ -127,7 +127,7 @@ export const ScrollToTop: React.FC<ScrollToTopProps> = ({
           onClick={handleScrollToTop}
           aria-label="Scroll to top of page"
           title="Scroll to top"
-          className="w-12 h-12 rounded-full bg-primary-500 hover:bg-primary-600 active:bg-primary-700 text-white shadow-lg hover:shadow-xl shadow-primary-500/25 flex items-center justify-center transition-all duration-200 cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-primary-400 focus:ring-offset-2"
+          className="w-12 h-12 rounded-full bg-dcp-emerald hover:bg-dcp-emerald-badge active:bg-dcp-emerald-badge text-white shadow-lg hover:shadow-xl shadow-dcp-emerald/25 flex items-center justify-center transition-all duration-200 cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-dcp-emerald-bright focus:ring-offset-2"
         >
           <ArrowUp className="w-5 h-5 transition-transform duration-200 group-hover:-translate-y-0.5 stroke-[2.5]" />
         </button>

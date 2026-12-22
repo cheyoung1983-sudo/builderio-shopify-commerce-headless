@@ -46,6 +46,8 @@ import { useQuickView } from '../../context/QuickViewContext'
 import { useDeviceCompatibility } from '../../context/DeviceCompatibilityContext'
 import { Breadcrumbs, BreadcrumbItem } from '../common/Breadcrumbs'
 import { sortAppleFirst } from '../../lib/sort-apple-first'
+import { RESOURCEFUL_COPY } from '../../lib/home-content'
+import { buildDiagnosisHref } from '../../lib/diagnosis-prefill'
 
 export interface ProductGridProps {
   /** Optional pre-fetched products (e.g. from getStaticProps / getServerSideProps) */
@@ -84,6 +86,10 @@ export interface ProductGridProps {
    * order only. Default: false.
    */
   appleFirst?: boolean
+  /** 'home' = homepage catalog band: no header / checker / sidebar, 4-column grid, redesigned cards. */
+  variant?: 'default' | 'home'
+  /** Home variant only: show this many items first (when no device filter is active), then a "Show all" button. */
+  maxVisible?: number
 }
 
 export type ShopifySortOption =
@@ -164,7 +170,10 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
   showBreadcrumbs = false,
   isLoading,
   appleFirst = false,
+  variant = 'default',
+  maxVisible,
 }) => {
+  const [showAll, setShowAll] = useState<boolean>(false)
   const [baseProducts, setBaseProducts] = useState<ShopifyProductNode[]>(initialProducts || [])
   const [products, setProducts] = useState<ShopifyProductNode[]>(initialProducts || [])
   const [loading, setLoading] = useState<boolean>(!initialProducts || initialProducts.length === 0)
@@ -227,7 +236,8 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
 
   const cart = useContext(CartContext)
   const { openQuickView } = useQuickView()
-  const { hasActiveFilter, isCompatible, selectedModel, clearCompatibilityFilter } = useDeviceCompatibility()
+  const { hasActiveFilter, isCompatible, selectedModel, selectedBrand, selectedCategory, clearCompatibilityFilter } =
+    useDeviceCompatibility()
 
   const handleQuickAddToCart = async (product: ShopifyProductNode, e: React.MouseEvent) => {
     e.preventDefault()
@@ -446,7 +456,7 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
   }, [baseProducts, products])
 
   // Filter and sort products
-  const filteredProducts = useMemo(() => {
+  const allFilteredProducts = useMemo(() => {
     let result = [...products]
 
     // Selected tag filter
@@ -535,6 +545,15 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
 
     return result
   }, [products, selectedTag, sortBy, filters, hasActiveFilter, selectedModel, isCompatible, appleFirst, searchQuery])
+
+  // Home variant: trimmed first view; a device filter or "Show all" reveals everything that matches.
+  const isTrimmed = Boolean(
+    variant === 'home' && maxVisible && !showAll && !hasActiveFilter && allFilteredProducts.length > maxVisible
+  )
+  const filteredProducts = useMemo(
+    () => (isTrimmed && maxVisible ? allFilteredProducts.slice(0, maxVisible) : allFilteredProducts),
+    [allFilteredProducts, isTrimmed, maxVisible]
+  )
 
   // Format currency
   const formatPrice = useCallback((amount?: string, currencyCode: string = 'USD') => {
@@ -669,7 +688,7 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
   return (
     <section
       id="shopify-storefront-products-section"
-      className={`w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 ${className}`}
+      className={`${variant === 'home' ? 'w-full' : 'w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8'} ${className}`}
     >
       {/* Breadcrumb Navigation above catalog header */}
       {(showBreadcrumbs || breadcrumbs) && (
@@ -704,6 +723,7 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
       )}
 
       {/* Header */}
+      {variant !== 'home' && (
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-neutral-200">
         <div>
           <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold uppercase tracking-wider mb-2 border border-emerald-200/60">
@@ -732,19 +752,24 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
           </div>
         )}
       </div>
+      )}
 
-      {/* Interactive Phone Model Compatibility Checker Widget */}
-      <div className="mt-6">
-        <DeviceCompatibilityChecker />
-      </div>
+      {/* Interactive Phone Model Compatibility Checker Widget (home variant renders it in its own band) */}
+      {variant !== 'home' && (
+        <div className="mt-6">
+          <DeviceCompatibilityChecker />
+        </div>
+      )}
 
       {/* Active Device Filter Banner (shown when a phone model is active) */}
       <ActiveDeviceBanner productCount={filteredProducts.length} className="mt-4" />
 
       {/* Repair Request Bridge (Direct conversion from device selector to mail-in repair) */}
-      <div className="mt-4">
-        <RepairRequestBridge />
-      </div>
+      {variant !== 'home' && (
+        <div className="mt-4">
+          <RepairRequestBridge />
+        </div>
+      )}
 
       {/* Interactive Controls & Filters */}
       {showControls && (
@@ -875,14 +900,16 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
       {/* Main Content Layout with Sidebar & Products Grid */}
       <div className="mt-8 flex flex-col lg:flex-row gap-8 items-start">
         {/* Filter Sidebar */}
-        <ProductFilterSidebar
-          products={baseProducts}
-          filters={filters}
-          onFilterChange={setFilters}
-          onResetFilters={() => setFilters({ minPrice: '', maxPrice: '', selectedBrands: [], inStockOnly: false })}
-          isOpen={isMobileFilterOpen}
-          onClose={() => setIsMobileFilterOpen(false)}
-        />
+        {variant !== 'home' && (
+          <ProductFilterSidebar
+            products={baseProducts}
+            filters={filters}
+            onFilterChange={setFilters}
+            onResetFilters={() => setFilters({ minPrice: '', maxPrice: '', selectedBrands: [], inStockOnly: false })}
+            isOpen={isMobileFilterOpen}
+            onClose={() => setIsMobileFilterOpen(false)}
+          />
+        )}
 
         {/* Main Products Area */}
         <div className="flex-1 w-full min-w-0">
@@ -922,7 +949,36 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
           )}
 
           {/* Empty State */}
-          {!isGridLoading && !error && !searchError && filteredProducts.length === 0 && (
+          {!isGridLoading && !error && !searchError && filteredProducts.length === 0 && variant === 'home' && (
+            <div
+              id="storefront-products-empty"
+              className="mx-auto max-w-xl border border-dashed border-dcp-ink/20 bg-white px-5 py-10 text-center"
+            >
+              <p className="font-dcp-sans text-[15px] leading-6 text-dcp-ink/85">{RESOURCEFUL_COPY}</p>
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+                <Link
+                  href={buildDiagnosisHref({
+                    brandId: selectedBrand?.id,
+                    modelId: selectedModel?.id,
+                    categoryId: selectedCategory?.id,
+                  })}
+                  className="inline-flex items-center rounded-md bg-dcp-emerald px-5 py-3 font-dcp-sans text-sm font-semibold text-white hover:bg-dcp-emerald-badge"
+                >
+                  Request Overnight Part
+                </Link>
+                {hasActiveFilter && (
+                  <button
+                    type="button"
+                    onClick={() => clearCompatibilityFilter()}
+                    className="inline-flex items-center rounded-md border border-dcp-ink/25 px-5 py-3 font-dcp-sans text-sm font-semibold text-dcp-ink hover:border-dcp-emerald"
+                  >
+                    Reset device
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+          {!isGridLoading && !error && !searchError && filteredProducts.length === 0 && variant !== 'home' && (
             <div
               id="storefront-products-empty"
               className="py-16 px-4 text-center bg-neutral-50 border border-dashed border-neutral-300 rounded-2xl max-w-xl mx-auto"
@@ -968,7 +1024,7 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
           )}
 
           {/* Keyboard Accessibility Instruction & Shortcut Bar */}
-          {!isGridLoading && !error && !searchError && filteredProducts.length > 0 && (
+          {variant !== 'home' && !isGridLoading && !error && !searchError && filteredProducts.length > 0 && (
             <div
               id="product-grid-keyboard-hint-bar"
               className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 mb-4 rounded-xl bg-neutral-50/90 border border-neutral-200/70 text-xs text-neutral-600 shadow-2xs"
@@ -1017,7 +1073,11 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
               ref={gridRef}
               role="region"
               aria-label="Product catalog grid - use arrow keys to navigate between products, Enter to open quick view, Escape to close"
-              className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-3 gap-6"
+              className={
+                variant === 'home'
+                  ? 'grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4'
+                  : 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-3 gap-6'
+              }
             >
               {filteredProducts.map((product, index) => (
                 <ProductCard
@@ -1028,6 +1088,7 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
                   product={product}
                   index={index}
                   imageSizes={RESPONSIVE_IMAGE_SIZES.productGridThreeCol}
+                  variant={variant}
                   tabIndex={safeFocusedIndex === index ? 0 : -1}
                   isFocused={keyboardActive && safeFocusedIndex === index}
                   onCardFocus={(idx) => {
@@ -1044,6 +1105,18 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
                   onQuickAddToCart={(p, e) => handleQuickAddToCart(p, e)}
                 />
               ))}
+            </div>
+          )}
+          {isTrimmed && !isGridLoading && (
+            <div className="mt-8 flex justify-center">
+              <button
+                type="button"
+                id="home-catalog-show-all"
+                onClick={() => setShowAll(true)}
+                className="inline-flex items-center rounded-md border border-dcp-ink/25 px-6 py-3 font-dcp-sans text-sm font-semibold text-dcp-ink transition-colors hover:border-dcp-emerald hover:text-dcp-emerald"
+              >
+                Show all {allFilteredProducts.length} parts
+              </button>
             </div>
           )}
         </div>
