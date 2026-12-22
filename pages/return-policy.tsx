@@ -230,7 +230,7 @@ export default function ReturnPolicyPage() {
             <p className={`${bodyText} mt-12 pt-6 border-t border-border-subtle`}>
               Questions about a mail-in repair or the $40 mail-in diagnostic fee? See our{' '}
               <Link href="/policies/refund-policy" className="font-semibold text-neutral-900 underline">
-                Refund Policy
+                Mail-In Diagnostic Fee Policy
               </Link>
               .
             </p>

@@ -8,7 +8,9 @@ export const POLICY_ROUTES = {
   'privacy-policy': { field: 'privacyPolicy', title: 'Privacy Policy' },
   'terms-of-service': { field: 'termsOfService', title: 'Terms of Service' },
   'shipping-policy': { field: 'shippingPolicy', title: 'Shipping Policy' },
-  'refund-policy': { field: 'refundPolicy', title: 'Refund Policy' },
+  // Displayed on the site as "Mail-In Diagnostic Fee Policy" (matches the footer
+  // link). The URL /policies/refund-policy and the Shopify field are unchanged.
+  'refund-policy': { field: 'refundPolicy', title: 'Mail-In Diagnostic Fee Policy' },
 } as const
 
 export type PolicyHandle = keyof typeof POLICY_ROUTES
@@ -53,4 +55,16 @@ export async function fetchShopPolicy(handle: PolicyHandle): Promise<ShopPolicy 
     body: policy.body,
     handle: policy.handle || handle,
   }
+}
+
+/**
+ * Title shown on the site for a policy page (H1, breadcrumb, meta title).
+ *
+ * Shopify's policy title is used, except for refund-policy: that Shopify policy
+ * holds the $40 mail-in diagnostic fee terms, and the site calls it
+ * "Mail-In Diagnostic Fee Policy" to match the footer link.
+ */
+export function getPolicyDisplayTitle(handle: PolicyHandle, shopifyTitle?: string | null): string {
+  if (handle === 'refund-policy') return POLICY_ROUTES['refund-policy'].title
+  return shopifyTitle || POLICY_ROUTES[handle].title
 }
