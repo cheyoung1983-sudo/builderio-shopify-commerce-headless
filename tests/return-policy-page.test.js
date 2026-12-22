@@ -3,7 +3,8 @@ const path = require('node:path')
 
 const repoRoot = path.resolve(__dirname, '..')
 // Collapse whitespace so assertions are not broken by JSX line wrapping.
-const read = (rel) => fs.readFileSync(path.join(repoRoot, rel), 'utf8').replace(/\s+/g, " ")
+const read = (rel) =>
+  fs.readFileSync(path.join(repoRoot, rel), 'utf8').replace(/\s+/g, ' ')
 
 describe('Return & Refund Policy page (/return-policy)', () => {
   const pagePath = 'pages/return-policy.tsx'
@@ -12,7 +13,7 @@ describe('Return & Refund Policy page (/return-policy)', () => {
     expect(fs.existsSync(path.join(repoRoot, pagePath))).toBe(true)
     const page = read(pagePath)
     expect(page).toContain('export const getStaticProps')
-    expect(page).toContain("canonical={`${getBaseUrl()}/return-policy`}")
+    expect(page).toContain('canonical={`${getBaseUrl()}/return-policy`}')
     expect(page).toContain('<Breadcrumbs')
     expect(page).toContain("const title = 'Return & Refund Policy'")
   })
@@ -55,16 +56,31 @@ describe('Return & Refund Policy page (/return-policy)', () => {
     }
   })
 
-  test('keeps the [support email] and [return address] placeholders for Ryan to confirm', () => {
+  test('shows the confirmed return address and the site support email as a mailto link', () => {
     const page = read(pagePath)
-    expect(page).toContain('[support email]')
-    expect(page).toContain('[return address]')
+    expect(page).toContain('6325 N Monroe #18308, Spokane, WA 99208')
+    expect(page).toContain('href={`mailto:${BUSINESS_INFO.email}`}')
+    expect(page).toMatch(/\{BUSINESS_INFO\.email\} <\/a>/)
+    expect(read('lib/business-info.ts')).toContain(
+      "email: 'support@displaycellpros.com'"
+    )
+  })
+
+  test('has no [support email] or [return address] placeholders left', () => {
+    const page = read(pagePath)
+    expect(page).not.toContain('[support email]')
+    expect(page).not.toContain('[return address]')
+    expect(page).not.toMatch(/\[(support email|return address)\]/i)
   })
 
   test('footer links to /return-policy and keeps the existing /policies/refund-policy link', () => {
     const footer = read('components/common/Footer.tsx')
-    expect(footer).toMatch(/id="footer-return-policy-link"\s+href="\/return-policy"/)
+    expect(footer).toMatch(
+      /id="footer-return-policy-link"\s+href="\/return-policy"/
+    )
     expect(footer).toContain('Return &amp; Refund Policy')
-    expect(footer).toMatch(/id="footer-refund-policy-link"\s+href="\/policies\/refund-policy"/)
+    expect(footer).toMatch(
+      /id="footer-refund-policy-link"\s+href="\/policies\/refund-policy"/
+    )
   })
 })

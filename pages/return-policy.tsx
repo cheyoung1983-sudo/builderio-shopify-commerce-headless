@@ -14,8 +14,8 @@ import { BUSINESS_INFO } from '@lib/business-info'
  * approved for Merchant Center. The Shopify-managed /policies/refund-policy
  * page (mail-in diagnostic fee) is separate and left unchanged.
  *
- * [support email] and [return address] are intentional placeholders until
- * Ryan confirms which address to publish.
+ * Support email comes from BUSINESS_INFO.email; return address confirmed by
+ * Ryan on Dec 22, 2026.
  */
 export const RETURN_POLICY_SECTIONS = [
   { id: 'return-window-eligibility', title: 'Return Window & Eligibility' },
@@ -175,13 +175,15 @@ export default function ReturnPolicyPage() {
                 </h2>
                 <ol className={`${bodyText} list-decimal pl-6 space-y-2`}>
                   <li>
-                    Email us at <strong className="text-neutral-900">[support email]</strong> within 30 days of the
+                    Email us at <a className="font-semibold text-neutral-900 underline" href={`mailto:${BUSINESS_INFO.email}`}>
+                      {BUSINESS_INFO.email}
+                    </a> within 30 days of the
                     delivery date. Include your order number and whether you want a refund or an exchange.
                   </li>
                   <li>We will reply with return instructions and confirm who covers return shipping.</li>
                   <li>
                     Pack the item securely in its original packaging with your proof of purchase, and ship it to:{' '}
-                    <strong className="text-neutral-900">[return address]</strong>
+                    <strong className="text-neutral-900">6325 N Monroe #18308, Spokane, WA 99208</strong>
                   </li>
                 </ol>
                 <p className={`${bodyText} mt-4`}>
@@ -216,7 +218,9 @@ export default function ReturnPolicyPage() {
                     shipping.
                   </li>
                   <li>
-                    Please contact us at <strong className="text-neutral-900">[support email]</strong> with your order
+                    Please contact us at <a className="font-semibold text-neutral-900 underline" href={`mailto:${BUSINESS_INFO.email}`}>
+                      {BUSINESS_INFO.email}
+                    </a> with your order
                     number and a short description of the problem, and include photos if you can.
                   </li>
                 </ul>
