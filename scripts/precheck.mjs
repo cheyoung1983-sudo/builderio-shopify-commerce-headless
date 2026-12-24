@@ -97,6 +97,7 @@ if (staged) {
   npm('Project health', 'check:project-health')
   npm('CI/config integrity', 'check:ci-integrity')
   npm('Dependency health', 'check:dependency-health')
+  npm('Production dependency audit', 'check:prod-audit')
   npm('Type-check', 'typecheck')
   npm('ESLint', 'lint')
   npm('Hardcoded secrets', 'check:secrets')
