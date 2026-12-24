@@ -44,4 +44,23 @@ describe('telnyx service', () => {
     const { listAssistants } = load()
     await expect(listAssistants()).rejects.toMatchObject({ name: 'TelnyxError', statusCode: 401, message: 'Authentication failed' })
   })
+
+  test.each(['timeout', 'caller'])('aborts on %s with a caller signal', async (source) => {
+    process.env.TELNYX_API_KEY = 'KEY_test'
+    const caller = new AbortController()
+    const timeout = new AbortController()
+    const timeoutSpy = jest.spyOn(AbortSignal, 'timeout').mockReturnValue(timeout.signal)
+    global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({}) })
+    try {
+      const { telnyxRequest } = load()
+      await telnyxRequest('/assistants', { signal: caller.signal })
+      const requestSignal = global.fetch.mock.calls[0][1].signal
+      const reason = new Error(`${source} aborted`)
+      ;(source === 'timeout' ? timeout : caller).abort(reason)
+      expect(requestSignal.aborted).toBe(true)
+      expect(requestSignal.reason).toBe(reason)
+    } finally {
+      timeoutSpy.mockRestore()
+    }
+  })
 })

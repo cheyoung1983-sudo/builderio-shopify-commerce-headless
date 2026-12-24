@@ -32,9 +32,11 @@ try {
   report = null
 }
 
-if (!report || report.error) {
-  const reason = report?.error?.summary || result.stderr?.trim() || 'unparseable npm audit output'
-  if (process.env.AUDIT_SKIP_OFFLINE === '1') {
+if (result.error || result.signal || result.status === null || !report || report.error) {
+  const reason = result.error?.message || report?.error?.summary || result.stderr?.trim() || 'unparseable npm audit output'
+  const networkErrors = ['ENOTFOUND', 'EAI_AGAIN', 'ECONNREFUSED', 'ECONNRESET', 'ETIMEDOUT']
+  if (!result.error && !result.signal && Number.isInteger(result.status) && result.status > 0 &&
+      process.env.AUDIT_SKIP_OFFLINE === '1' && networkErrors.includes(report?.error?.code)) {
     console.warn(`check-prod-audit: SKIPPED (audit unavailable: ${reason})`)
     process.exit(0)
   }

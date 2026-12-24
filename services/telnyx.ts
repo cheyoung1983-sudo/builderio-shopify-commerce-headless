@@ -25,9 +25,10 @@ export function getTelnyxApiKey(): string {
 }
 
 export async function telnyxRequest<T = unknown>(path: string, options: RequestInit = {}): Promise<T> {
+  const timeoutSignal = AbortSignal.timeout(TELNYX_TIMEOUT_MS)
   const response = await fetch(`${TELNYX_API_BASE}${path}`, {
     ...options,
-    signal: options.signal ?? AbortSignal.timeout(TELNYX_TIMEOUT_MS),
+    signal: options.signal ? AbortSignal.any([options.signal, timeoutSignal]) : timeoutSignal,
     headers: {
       Authorization: `Bearer ${getTelnyxApiKey()}`,
       'Content-Type': 'application/json',
